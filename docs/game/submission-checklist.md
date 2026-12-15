@@ -15,7 +15,7 @@
 - [ ] Default language is English. Evidence: `<ALL STRINGS IN src/game/data/strings.ts>`
 - [ ] The first minute makes it clear what to do, minimal reading or instructions needed. Evidence: `<COLD PLAYTEST NOTES>`
 - [ ] Someone other than you has tested and played the game start to finish. Evidence: `<TESTER, DATE>`
-- [ ] Not an asset-based template or a 1:1 clone. I own or have the rights to all code, art and sound. Evidence: `<CREDITS.md; THE KIT'S PLACEHOLDER GAME IS GONE>`
+- [ ] Not an asset-based template or a 1:1 clone. I own or have the rights to all code, art and sound. Evidence: `<CREDITS.md; YOUR OWN GAME, NAME, ART AND COVER IN PLACE OF THE KIT'S SKELETON>`
 
 ## 1. Before anything else
 

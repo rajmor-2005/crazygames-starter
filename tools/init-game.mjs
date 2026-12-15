@@ -3,7 +3,7 @@
 //   npm run init-game -- "My Game Title" [--id my-game-id] [--dry-run]
 //
 // It sets the title and id, copies the docs/game templates into docs/, writes the game's
-// README, CHANGELOG and CLAUDE.md, keeps docs/playbook as a snapshot, and removes the parts that
+// README, CHANGELOG, AGENTS.md and CLAUDE.md, keeps docs/playbook as a snapshot, and removes the parts that
 // only the kit needs (the skill, the docs checker and its workflow, the placeholder covers and
 // screenshots). The placeholder game in src/game stays: replace it step by step.
 // Node built-ins only, so it runs before `npm ci`.
@@ -92,7 +92,9 @@ const fill = (text) =>
     .replaceAll('<GAME TITLE>', title)
     .replaceAll('`<GAME ID>`', `\`${id}\``)
     .replaceAll('<GAME ID>', id)
-    .replaceAll('<GAME_ID>', id);
+    .replaceAll('<GAME_ID>', id)
+    .replaceAll('<KIT VERSION>', kitVersion)
+    .replaceAll('<DATE>', today);
 
 // ---- 1. Title and id ----
 const quoted = `'${title.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
@@ -121,7 +123,14 @@ if (existsSync(at('package-lock.json'))) {
 for (const file of readdirSync(at('docs', 'game'))) {
   if (!file.endsWith('.md')) continue;
   const text = fill(read(`docs/game/${file}`));
-  write(file === 'README.md' ? 'README.md' : `docs/${file}`, text);
+  // README, AGENTS and CLAUDE templates become the game's root files; the rest go to docs/.
+  // (The agent templates are named *.template.md so tools do not read them as live instructions.)
+  const rootFiles = {
+    'README.md': 'README.md',
+    'AGENTS.template.md': 'AGENTS.md',
+    'CLAUDE.template.md': 'CLAUDE.md',
+  };
+  write(rootFiles[file] ?? `docs/${file}`, text);
 }
 remove('docs/game');
 // The playbook snapshot linked to the templates in docs/game/; they now live in docs/.
@@ -139,25 +148,6 @@ write(
   'docs/playbook/SNAPSHOT.md',
   `# Playbook snapshot\n\nThis folder is a **read-only snapshot** of the CrazyGames Game Kit playbook, version ${kitVersion}, taken on ${today} when this game was created.\n\nThe live playbook is in the kit repository and in the installed Claude skill (\`/crazygames-game\`, \`~/.claude/skills/crazygames-game/reference/playbook/\`). CrazyGames' rules change: when they do, the kit is updated, not this copy. Do not edit these files; put game-specific notes in \`docs/\`.\n`,
 );
-write(
-  'CLAUDE.md',
-  `# ${title}
-
-${title} is an HTML5 game for CrazyGames, created from the CrazyGames Game Kit ${kitVersion} on ${today}.
-
-## Working here
-
-- Use the \`/crazygames-game\` skill (mode "continue a game"). CrazyGames rules come from the kit's **live** playbook in the skill. \`docs/playbook/\` here is a snapshot from ${today}. If the live docs disagree with either, the docs win: say so and cite the page.
-- Work phase by phase (\`docs/playbook/03-phases.md\`). Stop at each checkpoint for the user's confirmation, and keep commits small and meaningful.
-- \`src/core/\` and the game rules (\`src/game/data\`, \`save\`, \`sim\`, \`session.ts\`) never import Phaser or \`src/engine\`. Every balance number lives in \`src/game/data/\`.
-- Saves are sacred: change the save shape only with a new migration, a bumped \`SAVE_VERSION\` and a test. Never change \`GAME_ID\` after launch.
-- Never add third-party ads, tracking, analytics or external links. All content must be original. Assets are generated in code or CC0, and recorded in \`CREDITS.md\`.
-- Before each commit, run \`npm run check\`. After gameplay changes, also run \`node tools/qa/smoke.mjs\`.
-- Stop only the processes you started.
-- Lessons that would help future games go to the kit (skill mode "record lessons"), written generally.
-`,
-);
-
 // ---- 3. Kit-only parts ----
 for (const path of [
   'skill',

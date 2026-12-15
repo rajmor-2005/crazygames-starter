@@ -60,7 +60,7 @@ Name check: on `<DATE>`, a search of CrazyGames found `<RESULT>`. Close variants
 
 ## Category and tags
 
-<!-- One category and at most 5 tags, from the portal's own lists (Developer Portal, seen 2026-12-13). Categories: .io, action, adventure, arcade, beauty, board, card, clicker, driving, puzzle, shooting, simulation, sport, strategy, trivia, word. How to choose: the category is the main thing the player does; the tags name the mechanics first, then the style (2D, 3D, pixel) and the mood. Tags must describe what is really in the game. Example, the kit's placeholder game: Arcade; Skill, 2D, Collect. -->
+<!-- One category and at most 5 tags, from the portal's own lists (Developer Portal, seen 2026-12-13). Categories: .io, action, adventure, arcade, beauty, board, card, clicker, driving, puzzle, shooting, simulation, sport, strategy, trivia, word. How to choose: the category is the main thing the player does; the tags name the mechanics first, then the style (2D, 3D, pixel) and the mood. Tags must describe what is really in the game. Example, a simple 2D arcade game where the player collects things: Arcade; Skill, 2D, Collect. -->
 
 - **Category:** `<CATEGORY>`
 - **Tags (max 5):** `<TAG 1>`, `<TAG 2>`, `<TAG 3>`, `<TAG 4>`, `<TAG 5>`

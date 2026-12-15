@@ -50,7 +50,7 @@ One round (`<RUN | LEVEL | MATCH | WAVE>`) lasts about `<SECONDS>` s.
 
 **Upgrades or unlocks:**
 
-<!-- If the game has upgrades: each has its own level and a growing price, for example price = costBase × costGrowth^level. Unlocks without a price (characters, levels, modes) go here too, with their condition. Put the numbers in src/game/data/balance.ts. -->
+<!-- If the game has upgrades: each has its own level and a growing price, for example price = costBase × costGrowth^level. Unlocks without a price (characters, levels, modes) go here too, with their condition. Put the numbers in a data file in src/game/data/ (for example balance.ts). -->
 
 | Upgrade or unlock | Effect               | Price or condition (max level)     | Role              |
 | ----------------- | -------------------- | ---------------------------------- | ----------------- |
@@ -72,7 +72,7 @@ One round (`<RUN | LEVEL | MATCH | WAVE>`) lasts about `<SECONDS>` s.
 
 ## 5. Pacing targets
 
-<!-- Start from the pacing defaults in playbook/03-phases.md and the suggested targets for your game type in playbook/11-post-launch.md (section 3), and tune them for this game. These are kit guidance, not CrazyGames rules. Check them with the simulation (src/game/sim/) and record the simulated values here. -->
+<!-- Start from the pacing defaults in playbook/03-phases.md and the suggested targets for your game type in playbook/11-post-launch.md (section 3), and tune them for this game. These are kit guidance, not CrazyGames rules. Check them with your game's simulation (playbook/03-phases.md, Phase 3) and record the simulated values here. -->
 
 | Target                           | Value                                         | Simulated  |
 | -------------------------------- | --------------------------------------------- | ---------- |
