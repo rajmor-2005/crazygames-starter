@@ -4,7 +4,7 @@ How a game talks to the CrazyGames HTML5 SDK v3: loading, start-up, gameplay eve
 
 Every CrazyGames rule here was checked against docs.crazygames.com on 2026-12-13. The docs change. Before each submission, re-read the pages below. (In the kit repo, `npm run docs:check` reports which of them changed.)
 
-Examples marked "kit" come from the placeholder game that ships with the template, "Catch Starter": one round of play is a **run**, the scenes are `Home` → `Play` → `Results`, and the run → results moment is **the break**. Your game replaces them.
+Examples marked "kit" come from the empty starting game (skeleton) that ships with the template: one round of play is a **run**, the scenes are `Home` → `Play` → `Results`, and the run → results moment is **the break**. Your game builds on them.
 
 ## Sources
 
@@ -97,18 +97,18 @@ Test flags for `local`: `?muteAudio=true` and `?disableChat=true` force those se
 - `gameplayStop()`: call it on every break: menu, level end, pause.
 - **Do not call either on focus or visibility changes.** The platform handles those itself.
 
-Exactly when, with the kit's placeholder as the example:
+Exactly when, with the skeleton as the example:
 
-| Moment                                      | Call                                                      | Kit (placeholder)                                       |
-| ------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------- |
-| The player starts a run (or a level)        | `gameplayStart()`                                         | PLAY pressed, the Play scene starts                     |
-| A pause menu opens / closes                 | `gameplayStop()` / `gameplayStart()`                      | No pause menu. Add the calls if your game has one       |
-| A "keep playing" offer appears during play  | `gameplayStop()`. `gameplayStart()` again if play resumes | The last life is lost and the "+1 life" offer shows     |
-| The run ends                                | `gameplayStop()`                                          | Before the break (any midgame ad) and the Results scene |
-| Results, shop, menus, collections, settings | Nothing (play is already stopped)                         | Results, Home                                           |
-| Tab hidden, window loses focus              | **Nothing**                                               | -                                                       |
+| Moment                                      | Call                                                      | Kit (skeleton)                                                                                  |
+| ------------------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| The player starts a run (or a level)        | `gameplayStart()`                                         | PLAY pressed, the Play scene starts                                                             |
+| A pause menu opens / closes                 | `gameplayStop()` / `gameplayStart()`                      | No pause menu. Add the calls if your game has one                                               |
+| A "keep playing" offer appears during play  | `gameplayStop()`. `gameplayStart()` again if play resumes | No such offer. See the `extraLife` example in `src/game/data/ads.ts` and [05-ads.md](05-ads.md) |
+| The run ends                                | `gameplayStop()`                                          | Finish pressed (or Space or Enter): before the break (any midgame ad) and the Results scene     |
+| Results, shop, menus, collections, settings | Nothing (play is already stopped)                         | Results, Home                                                                                   |
+| Tab hidden, window loses focus              | **Nothing**                                               | -                                                                                               |
 
-- **Send on change only.** Keep one "is play active" state and call the SDK only when it flips. The kit's Play scene uses its `phase` field: `endRun()` sends `gameplayStop()` only if the phase was still `playing`.
+- **Send on change only.** Keep one "is play active" state and call the SDK only when it flips. The kit's Play scene uses its `playing` field: `endRun()` sends `gameplayStop()` only if `playing` was still true, so a second Finish press does nothing.
 - **It also defines your "initial download".** With the SDK, CrazyGames measures the initial download up to the first `gameplayStart` (source: https://docs.crazygames.com/requirements/technical/, verified 2026-12-13). Anything loaded after that does not count against the limit.
 - **Land in gameplay.** Full Launch asks that new users land directly in gameplay, with at most one click (source: https://docs.crazygames.com/requirements/gameplay/, verified 2026-12-13). The kit's Home screen has PLAY one tap away.
 
@@ -121,7 +121,7 @@ Exactly when, with the kit's placeholder as the example:
 - Keep it for rare, big moments: a handful per whole game, not per session.
 - Good moments: the first time the player reaches a new world, beats the final boss, or finds the rarest kind of item. In a collection game, "only the first find of each top-tier item" came to about 7 calls in a whole game.
 - Not on every level, and not on every rare item.
-- The kit's placeholder calls it once per game: when the last upgrade level is bought (`HomeScene.buyUpgrade()`). Replace it with your game's few rare, big moments (beating the final level, finishing a collection). Not every new best score or level.
+- The skeleton does not call it. Call `platform.happyTime()` for your game's few rare, big moments (beating the final level, finishing a collection). Not every new best score or level.
 
 ## 6. Progress reporting
 
@@ -133,7 +133,7 @@ The pattern:
 - Clamp it to 0–100 and round it down.
 - It only moves forward. Report it at load and whenever it grows, never twice with the same value.
 
-In the kit: `main.ts` reports the upgrade level as a share of its maximum level, and `CrazyGamesPlatform.reportProgress()` clamps and rounds down.
+In the kit: the skeleton has no progress to report. `main.ts` has a commented example: subscribe to the session and call `platform.reportProgress(…)` with your game's share of completion. `CrazyGamesPlatform.reportProgress()` clamps and rounds down.
 
 ## 7. Mute: `settings.muteAudio`
 
@@ -265,9 +265,9 @@ Unity, Godot, Construct and GameMaker use CrazyGames' own engine SDKs, not this 
    - every call is logged to the console (`HTML5 SDK …`);
    - ads show an overlay text instead of a real ad;
    - the Data module works, storing data in the browser.
-2. Check the console for the event order: `loadingStart`, `reportGameCompletedPercentage(0)` and `loadingStop` at start-up, `gameplayStart` when PLAY is pressed, `gameplayStop` when the run ends, then the ad (if the pacing allows one).
+2. Check the console for the event order: `loadingStart` and `loadingStop` at start-up, `gameplayStart` when PLAY is pressed, `gameplayStop` when the run ends (Finish), then the ad (if the pacing allows one). Once your game reports progress, `reportGameCompletedPercentage` shows up too.
 3. Add `?muteAudio=true` to test the platform mute.
-4. Run `npm run dev:basic` to check the same with ads off: no ad offers may appear.
+4. Run `npm run dev:basic` to check the same with ads off: no ads and no ad offers may appear.
 5. In the console, `window.__dev.platform.environment` should be `local` (dev builds only).
 
 With the dev server running, `node tools/qa/ads-real.mjs` repeats these checks automatically (see [08-qa.md](08-qa.md)).
@@ -282,14 +282,14 @@ node tools/qa/ads-fake.mjs [url] [scenario]
 
 The platform scenarios, and the expected result:
 
-| Scenario                                                    | Expected result                                                                                             |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `sdkBlocked`: SDK script blocked                            | Environment `none`, no ads, saves in localStorage, play works. The only console error is the blocked script |
-| `dataModule`: Data module on                                | Saves go only to the Data module; localStorage untouched                                                    |
-| `dataModule`: Data module off (`dataModuleDisabled`)        | Saves go to localStorage                                                                                    |
-| `mute`: platform `muteAudio`                                | Silent at start, followed live both ways; the in-game toggle cannot unmute                                  |
-| `adsDisabledForSession`: `adsDisabled` answer               | No further ad requests for the visit, no video buttons                                                      |
-| `doubleCoins`, `extraLife`, `rewardedError`, `adblock`: ads | See [05-ads.md](05-ads.md#9-test-checklist)                                                                 |
+| Scenario                                             | Expected result                                                                                             |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `sdkBlocked`: SDK script blocked                     | Environment `none`, no ads, saves in localStorage, play works. The only console error is the blocked script |
+| `dataModule`: Data module on                         | Saves go only to the Data module; localStorage untouched                                                    |
+| `dataModule`: Data module off (`dataModuleDisabled`) | Saves go to localStorage                                                                                    |
+| `mute`: platform `muteAudio`                         | Silent at start, followed live both ways; the in-game toggle cannot unmute                                  |
+| `adsDisabledForSession`: `adsDisabled` answer        | No further ad requests for the visit, no video buttons                                                      |
+| `midgameAtBreak`, `adblock`: ads                     | See [05-ads.md](05-ads.md#9-test-checklist)                                                                 |
 
 ### Test on a phone
 

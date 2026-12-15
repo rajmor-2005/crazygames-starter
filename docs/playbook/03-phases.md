@@ -10,7 +10,7 @@ Each phase has:
 - **In the kit**: the files and scripts that help.
 - **Common pitfalls**: what went wrong before, so you can avoid it.
 
-**Words.** A "run" is one round of play (a round, level or match in your game). Examples use the placeholder game "Catch Starter": scenes `Home` → `Play` → `Results`, "the break" (Play → Results), one upgrade and coins. Your game replaces them with its own.
+**Words.** A "run" is one round of play (a round, level or match in your game). The words come from the empty starting game (skeleton) that ships with the template: scenes `Home` → `Play` → `Results`, and "the break" (Play → Results). Your game adds its own.
 
 ## Overview
 
@@ -93,8 +93,8 @@ Reference for the incremental row: a game built with this kit (December 2026), s
   2. Clone the new repository.
   3. `npm ci`.
   4. `npm run init-game -- "Title"` (sets `GAME_TITLE`, `GAME_ID`, the package name; copies the doc templates into `docs/`; removes the kit-only parts).
-  5. `npm run dev`: the placeholder game runs with your title.
-  6. Replace `src/game/` step by step in the next phases. Keep the game running after each step.
+  5. `npm run dev`: the skeleton runs with your title.
+  6. Build your game in `src/game/` step by step in the next phases. Keep the game running after each step.
 - The colours (`BACKGROUND_COLOR` in `src/config.ts`) and the favicon (`index.html`).
 - The engine decision ([02-engine-choice.md](02-engine-choice.md)).
 - A one-page design doc, `docs/design.md`:
@@ -112,7 +112,7 @@ Reference for the incremental row: a game built with this kit (December 2026), s
 - `tools/init-game.mjs` (`npm run init-game`). It removes itself from the game repository after it runs.
 - `src/config.ts`: title, id, colours, `VIEWPORT_OPTIONS`.
 - `docs/design.md` and the other documents that `init-game` copies from `docs/game/`.
-- `src/game/data/balance.ts`, `src/game/data/strings.ts`: where numbers and text go.
+- `src/game/data/`: where numbers and text go. `strings.ts` holds all player text and `ads.ts` the ad pacing. Add your own data files next to them (for example `balance.ts`).
 - `npm run check`, ESLint, Prettier, Vitest, `.github/dependabot.yml` (weekly npm and Actions updates).
 
 **Common pitfalls.**
@@ -138,8 +138,8 @@ Reference for the incremental row: a game built with this kit (December 2026), s
 
 - `src/core/fixedStep.ts` (`FixedStepRunner`) and `src/core/random.ts` (seeded RNG, so runs can be replayed).
 - `src/core/save/`: `SaveService` (`KeyValueSaveService` with a codec, a backup slot and a corrupt copy), `LocalSave` (localStorage, or memory if storage is blocked), `migrations.ts` (`runMigrations`).
-- `src/game/save/schema.ts`, `src/game/session.ts`: the placeholder's save schema and session (rules applied, then saved).
-- `src/game/scenes/`: Boot → Home → Play → Results.
+- `src/game/save/schema.ts`, `src/game/session.ts`: the skeleton's save schema (version 1: `runs` and `settings`) and session (rules applied, then saved). Add your game's fields and rules here.
+- `src/game/scenes/`: Boot → Home → Play → Results. `PlayScene` already runs a fixed-step loop: put your rules in its `step(dt)` method, or in an engine-free class that `step(dt)` calls.
 
 **Common pitfalls.**
 
@@ -173,9 +173,8 @@ If it has none (for example a pure score-attack game with fixed rules), use this
 
 **In the kit.**
 
-- `src/game/sim/catchSim.ts`: a small simulation of the placeholder game, with its test in `tests/`.
 - `src/core/random.ts` (seeded RNG) and `src/core/clock.ts` (a clock the simulator and debug menu can skip).
-- The kit has no `balance` script. Add one for your game.
+- The skeleton has no rules to simulate, and the kit has no `balance` script. Put your run rules in engine-free code (for example `src/game/sim/`), so the simulator can call them, and add a `balance` script for your game.
 
 **Common pitfalls.**
 
@@ -208,7 +207,7 @@ If it has none (for example a pure score-attack game with fixed rules), use this
 
 - `src/debug/DebugMenu.ts`, `src/debug/devFlags.ts`: dev builds only.
 - `src/core/clock.ts`: a skippable clock for testing offline time and day changes.
-- `src/game/save/migrations.ts`: a v1 → v2 migration example. `runMigrations` in `src/core/save/migrations.ts`.
+- `src/game/save/migrations.ts`: `MIGRATIONS` is empty, with a comment that shows how to add the first one (v1 → v2). `runMigrations` in `src/core/save/migrations.ts`. `tests/save.test.ts` shows the pattern with inline migrations.
 - `?timescale=3` for faster play while testing.
 
 **Common pitfalls.**
@@ -265,10 +264,11 @@ If it has none (for example a pure score-attack game with fixed rules), use this
 
 - `src/core/platform/`: `PlatformService`, `LocalPlatform`, `CrazyGamesPlatform`, `crazyGamesSdk.ts` (SDK v3 types), `build.ts`.
 - `src/core/ads/`: `AdService` (the only door to ads) and `adPolicy.ts` (pure pacing rules).
-- `src/game/data/ads.ts`: the pacing numbers. The kit defaults are starting points; tune them per game:
-  - `midgame`: not before 3 runs (`minTotalRuns`) and 3 min of session (`minSessionMs`), then at least 3 min apart (`minIntervalMs`);
-  - rewarded `doubleCoins` (results screen): after 2 runs, at least 3 min apart, only when the run earned at least 10 (`minValue`);
-  - rewarded `extraLife` (a "continue?" offer during a run, `duringRun: true`): after 2 runs, at least 5 min apart.
+- `src/game/data/ads.ts`: the pacing numbers. They are starting points; tune them per game. The skeleton has one ad moment, a midgame ad at the break:
+  - `midgame`: not before 3 runs (`minTotalRuns`) and 3 min of session (`minSessionMs`), then at least 3 min apart (`minIntervalMs`).
+- How to add a rewarded offer: a commented example in the same file, with suggested starting values:
+  - `doubleReward` (results screen): after 2 runs, at least 3 min apart, only when the run earned at least 10 (`minValue`);
+  - `extraLife` (a "continue?" offer during a run, `duringRun: true`): after 2 runs, at least 5 min apart.
 - `vite.config.ts`: the build constants `__GAME_PLATFORM__` and `__GAME_ADS__`.
 - `npm run dev:basic`, `dev:full`, `build:basic`, `build:full`, `preview:basic`, `preview:full`.
 - Tests with a fake SDK in `tests/`. Browser tests: `tools/qa/ads-real.mjs` (real SDK, local mode) and `tools/qa/ads-fake.mjs` (error paths).
@@ -331,7 +331,7 @@ If it has none (for example a pure score-attack game with fixed rules), use this
 - `.github/workflows/deploy-pages.yml`: check, build, size check, deploy.
 - `tools/package.ts`: validated zips (index.html at the root, relative paths, no external scripts except the SDK, no source maps, no dev-server leftovers, at most 1500 files, 5 MB budget).
 - `src/debug/CoverScene.ts` with `?cover=1` and `&zones=1`; `tools/store/assets.mjs` for covers and screenshots.
-- `?demo=1` (attract mode: the game plays itself) and `tools/store/videos.mjs` for frame-stepped MP4 videos.
+- `?demo=1` (attract mode: the skeleton presses its own buttons; make your game play itself too) and `tools/store/videos.mjs` for frame-stepped MP4 videos.
 
 **Common pitfalls.**
 

@@ -4,6 +4,21 @@ Changes to the playbook, the kit code and the Claude skill. Newest first. Each e
 
 When you change the kit: bump `version` in `package.json` (minor for new rules or features, patch for fixes), add an entry here, run `npm run check`, then `npm run skill:install` so the skill uses the new version.
 
+## 1.2.0 (2026-12-15)
+
+The template no longer contains a sample game.
+
+- **Empty starting game.** `src/game/` is now a skeleton:
+  - Home: title, PLAY, sound and music toggles;
+  - Play: an empty fixed-step loop with a Finish button;
+  - Results;
+  - a version-1 save of runs and settings.
+
+  It keeps all the platform plumbing: `gameplayStart`/`gameplayStop`, the midgame ad at the break, saves and timing marks. Rewarded offers are a commented example in `src/game/data/ads.ts`. The cover is a placeholder. Removed: the sample game's rules, art, balance numbers, upgrade and coins.
+
+- **Agent instructions.** `AGENTS.md` holds the instructions for any AI agent: what the repo is, where each rule is, the steps for a new game, the hard rules, the code map, the commands and a quick reference. `CLAUDE.md` imports it. `init-game` writes both files for each new game, from `docs/game/AGENTS.template.md` and `CLAUDE.template.md`.
+- **QA scripts.** Updated for the empty game. `ads-fake` scenarios: `midgameAtBreak`, `adblock`, `mute`, `dataModule`, `sdkBlocked`, `adsDisabledForSession`.
+
 ## 1.1.0 (2026-12-15)
 
 The kit is now a general starting point for any game, not a record of one game.

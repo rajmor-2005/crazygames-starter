@@ -2,7 +2,7 @@
 
 ## Art and audio
 
-All visuals (backgrounds, items, basket, icons, particles, UI) and all sound are **generated in code**
+All visuals (backgrounds, icons, UI) and all sound are **generated in code**
 at runtime. The project contains no third-party images, sounds or fonts. Text uses the player's
 system fonts. The placeholder covers in `store-assets/` and any screenshots in `docs/images/` are
 rendered from the game itself (`tools/store/assets.mjs`).

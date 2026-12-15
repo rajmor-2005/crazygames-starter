@@ -87,7 +87,7 @@ The cheapest byte is the one you never send.
 - **Procedural audio.** Synthesise effects and music with the Web Audio API. No audio files.
 - **System fonts.** No font download.
 
-The kit's placeholder build: **2 files, about 1.2 MB raw and 325 KB gzipped**, almost all of it Phaser itself. Reference: a full game with all its art and audio drawn in code came to 1.29 MB (356 KB gzipped), and a page load transferred 358 KB. Content made in code adds very little. The CrazyGames builds also load the SDK script from CrazyGames' CDN (about 107 KB), which is not part of the upload.
+The kit's empty starting game: **2 files, about 1.2 MB raw and 320 KB gzipped**, almost all of it Phaser itself. Reference: a full game with all its art and audio drawn in code came to 1.29 MB (356 KB gzipped), and a page load transferred 358 KB. Content made in code adds very little. The CrazyGames builds also load the SDK script from CrazyGames' CDN (about 107 KB), which is not part of the upload.
 
 A custom Phaser build without unused systems (physics, tilemaps) could roughly halve the bundle and save about a second on slow 4G. Neither build above needed it; keep it as a later option.
 
@@ -97,7 +97,7 @@ If you ever add files: they must be CC0 or your own, recorded in `CREDITS.md`.
 
 Everything done before the home screen delays the first frame. Everything done on the first tap delays the response to PLAY.
 
-**Lazy textures.** Build only what the first screen needs at boot. The placeholder's few textures are all built in the Boot scene; that stops being cheap once a game has many.
+**Lazy textures.** Build only what the first screen needs at boot. The skeleton's few textures (the UI icons) are built in the Boot scene; that stops being cheap once a game has many.
 
 - Build the rest in the background, in short slices (for example 6 ms), once the start screen is up.
 - Every scene that shows them first calls an "ensure" function (for example `ensureItemTextures()`), which finishes the job if the player was faster than the background work.
@@ -136,7 +136,7 @@ Reference, before and after these fixes:
 ### Ratcheting pop tweens
 
 - **Problem.** A "pop" with a relative scale (`scale: '*=1.25'`) and `yoyo` works once. If a second pop starts while the first is still running (quick pickups), it multiplies the already-enlarged scale, and the object stays enlarged for good. Restarting a squash tween half-way has the same effect.
-- **Fix.** Before each pop, kill the running tweens on the targets and reset them to their rest state. The kit's Play scene does this for its score:
+- **Fix.** Before each pop, kill the running tweens on the targets and reset them to their rest state. For example, for a score counter:
 
 ```ts
 // Pop from rest every time: restarting a relative tween mid-way would ratchet the size.
@@ -234,7 +234,7 @@ The reference game was measured on 2026-12-13, on Windows 11 with integrated AMD
 
 | Game                                                           | Build (raw / gzip / files) | First frame, local and 10 Mbps | First play, 10 Mbps, input at once | Slow 4G + CPU 4×  | Input → play frame | FPS, CPU 4× (99th pct frame) | 60-run memory |
 | -------------------------------------------------------------- | -------------------------- | ------------------------------ | ---------------------------------- | ----------------- | ------------------ | ---------------------------- | ------------- |
-| The kit's placeholder (December 2026)                          | about 1.2 MB / 325 KB / 2  | about 0.9–1.6 s                | -                                  | First frame 4.5 s | -                  | -                            | -             |
+| The kit's starting build (December 2026)                       | about 1.2 MB / 325 KB / 2  | about 0.9–1.6 s                | -                                  | First frame 4.5 s | -                  | -                            | -             |
 | Reference: a Phaser 3 game built with this kit (December 2026) | 1.29 MB / 356 KB / 2       | 0.73 s (10 Mbps)               | 0.88 s                             | First play 4.5 s  | 77 ms (desktop)    | ~60 (17 ms)                  | Flat          |
 
 Copy these rows into your game's QA report and add your own row under them.

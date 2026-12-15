@@ -4,7 +4,7 @@ Where ads may appear, how often, how rewarded ads must behave, and how to keep t
 
 **Ads are for Full Launch only.** In Basic Launch, ads are disabled even when the SDK is integrated, and every ad request returns `adError` with the code `adsDisabled` (source: https://docs.crazygames.com/resources/basic-launch-metrics/ and https://docs.crazygames.com/requirements/ads/, verified 2026-12-13). In the kit, only `npm run build:full` (and `dev:full`) requests ads.
 
-Examples marked "kit" come from the placeholder game that ships with the template, "Catch Starter". It has three ad placements: a midgame ad at **the break** (Play → Results), a rewarded **"2× coins"** on the Results screen, and a rewarded **"+1 life"** during a run. Your game replaces them with its own.
+Examples marked "kit" come from the empty starting game (skeleton) that ships with the template. It has **one** ad placement: a midgame ad at **the break** (Play → Results). Rewarded offers are fully supported by `src/core/ads/` (`AdService`, `adPolicy` and their unit tests), but the skeleton offers none. In the game they are a **commented example** in `src/game/data/ads.ts`, with two offers: `doubleReward` ("double this run's reward", on the Results screen) and `extraLife` ("keep playing", during a run). Section 2 lists their suggested starting values, and section 3 how to add one. Your game adds the placements it needs.
 
 ## Sources
 
@@ -38,13 +38,13 @@ Examples marked "kit" come from the placeholder game that ships with the templat
 
 The SDK enforces its 3-minute minimum itself, but do not lean on it: check your own pacing first, so the game never asks for an ad it will not get.
 
-**The kit's defaults** (`src/game/data/ads.ts`). These are starting points, not CrazyGames rules. Tune them for each game:
+**The kit's numbers** (`src/game/data/ads.ts`). These are starting points, not CrazyGames rules. Tune them for each game. The skeleton uses only the `midgame` rules. The two rewarded rows are the suggested starting values from the commented example in the same file:
 
-| Placement                                           | Defaults                                                                                                                                                                         |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `midgame`, at the break                             | `minTotalRuns` 3: after at least 3 finished runs. `minSessionMs` 3 min: at least 3 minutes into the visit. `minIntervalMs` 3 min: at least 3 minutes after any ad (rewarded too) |
-| Rewarded `doubleCoins` ("2× coins"), Results screen | `minTotalRuns` 2. `minIntervalMs` 3 min since the last such offer. `minValue` 10: only when the run earned at least 10 coins                                                     |
-| Rewarded `extraLife` ("+1 life"), during a run      | `minTotalRuns` 2. `minIntervalMs` 5 min since the last such offer. `duringRun: true`: at most once per run, and that run's break then gets no midgame ad and no other offer      |
+| Placement                                                          | Values                                                                                                                                                                           |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `midgame`, at the break (in the skeleton)                          | `minTotalRuns` 3: after at least 3 finished runs. `minSessionMs` 3 min: at least 3 minutes into the visit. `minIntervalMs` 3 min: at least 3 minutes after any ad (rewarded too) |
+| Example: rewarded `doubleReward` ("double reward"), Results screen | `minTotalRuns` 2. `minIntervalMs` 3 min since the last such offer. `minValue` 10: only when the run earned at least 10                                                           |
+| Example: rewarded `extraLife` ("keep playing"), during a run       | `minTotalRuns` 2. `minIntervalMs` 5 min since the last such offer. `duringRun: true`: at most once per run, and that run's break then gets no midgame ad and no other offer      |
 
 How to tune them:
 
@@ -67,14 +67,20 @@ How to tune them:
 | A rewarded button must never stay clickable when it would have no effect                                           | [requirements/ads](https://docs.crazygames.com/requirements/ads/)                                                              |
 | With ads disabled, no rewarded buttons that do nothing                                                             | [requirements/technical](https://docs.crazygames.com/requirements/technical/)                                                  |
 
-How to apply them, with the kit as the example:
+**How to add a rewarded offer.** Follow the commented example in `src/game/data/ads.ts`:
 
-- **One ad moment per break.** A break gets at most one of: a "keep playing" offer, a midgame ad, or a bonus offer. In the kit, a "+1 life" offer during a run means no midgame ad and no "2× coins" offer at that run's break. A midgame ad means no "2× coins" offer on the Results screen that follows.
-- **"Keep playing" without an active gameplay screen.** The offer appears only at the moment the run would end. In the kit, that is when the last life is lost: play is paused and `gameplayStop()` is sent before the offer shows. After a completed video the run continues and `gameplayStart()` is sent again.
-- **Equal buttons.** Put the rewarded button (with a video icon) next to a no-video button ("Continue" or "No thanks") of the same size, font and colour. In the kit, both buttons of a choice share one style constant (`CHOICE_BUTTON` in `ResultsScene.ts`, `OFFER_BUTTON` in `PlayScene.ts`); only the video mark differs. Keep it that way when you restyle.
-- **The keyboard picks the no-video option.** On the kit's Results screen, Space and Enter choose "Continue", never the video.
-- **On failure, say so briefly.** In the kit, a failed or unfilled "2× coins" video shows "No video right now" and the button is removed. A failed "+1 life" video simply ends the run. No reward either way.
-- **Decide the offer once.** The Results screen decides whether to offer the bonus when it opens, so a resize never changes what the player was offered.
+1. Name the offer in `RewardedKind` (it is `never` in the skeleton, because there are no offers) and give it rules in `AD_RULES.rewarded`. Mark an offer made during play with `duringRun: true`.
+2. In the scene, show the offer only if `ads.canOffer(kind, runs, value)` says yes. Call `ads.markOffered(kind)` when it shows, whatever the player then chooses.
+3. When the player taps the video button, `await ads.showRewarded()`. It is `true` only if the ad played to the end (`adFinished`). Grant the reward only then.
+
+How to apply the rules. The examples use the two offers from the commented example, "double reward" and "extra life":
+
+- **One ad moment per break.** A break gets at most one of: a "keep playing" offer, a midgame ad, or a bonus offer. An "extra life" offer during a run means no midgame ad and no "double reward" offer at that run's break. A midgame ad means no "double reward" offer on the Results screen that follows. `adPolicy.ts` enforces this, and `tests/ads.test.ts` checks it.
+- **"Keep playing" without an active gameplay screen.** The offer appears only at the moment the run would end, for example when the last life is lost. Pause play and send `gameplayStop()` before the offer shows. After a completed video the run continues: send `gameplayStart()` again.
+- **Equal buttons.** Put the rewarded button (with a video icon, `IconKey.video`) next to a no-video button ("Continue" or "No thanks") of the same size, font and colour. Give both buttons of a choice one shared style constant, so only the video mark differs. Keep it that way when you restyle.
+- **The keyboard picks the no-video option.** Space and Enter must choose "Continue", never the video. The skeleton's Results screen already maps Space and Enter to Continue.
+- **On failure, say so briefly.** If a "double reward" video fails or is unfilled, show a short line such as "No video right now" and remove the button. If an "extra life" video fails, simply end the run. No reward either way.
+- **Decide the offer once.** Decide whether to offer the bonus when the Results screen opens, so a resize never changes what the player was offered.
 
 ## 4. During the ad: block, mute, pause, resume
 
@@ -109,7 +115,7 @@ How to detect it:
 - An `adError` with the code `adblock`.
 - The SDK script itself may be blocked. Then there is no SDK at all, and the game runs like the demo build (see [04-sdk-integration.md](04-sdk-integration.md#9-the-defensive-wrapper)).
 
-What to show: a short line **in place of** the rewarded button. The kit's is "Video unavailable: ad blocker on" (`STRINGS.adBlocked`). Follow the same pacing as the offer (`AdService.offerBlocked()`), so the notice appears only where the button would have, and never nags. "Keep playing" offers are simply not shown.
+What to show: a short line **in place of** the rewarded button, for example "Video unavailable: ad blocker on" (add it to `src/game/data/strings.ts`). Follow the same pacing as the offer (`AdService.offerBlocked()`), so the notice appears only where the button would have, and never nags. "Keep playing" offers are simply not shown. The skeleton has no rewarded button, so it shows no notice; its midgame ad is simply skipped.
 
 ## 6. Error codes
 
@@ -168,7 +174,7 @@ export function canShowMidgame<K extends string>(
 }
 ```
 
-**`src/game/data/ads.ts`: the numbers.** Every threshold lives here. Change the numbers, not the code. To add an offer, add its name to `RewardedKind` and its rules to `AD_RULES.rewarded`; mark an offer made during play with `duringRun: true`.
+**`src/game/data/ads.ts`: the numbers.** Every threshold lives here. Change the numbers, not the code. To add an offer, add its name to `RewardedKind` and its rules to `AD_RULES.rewarded`; mark an offer made during play with `duringRun: true` (see the commented example in the file, and section 3).
 
 **`src/core/ads/AdService.ts`: the only door.** Scenes never call `PlatformService` ad methods directly. `AdService`:
 
@@ -192,7 +198,7 @@ Reference: a Phaser 3 game built with this kit (December 2026). It was a progres
 | --------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | No ads (baseline)                                                                                   | 2 h 21 min                                  |                                                                                                                          |
 | Midgame ads only                                                                                    | 2 h 28 min                                  | Ads only cost time                                                                                                       |
-| 2× coins only, once per 20-min session                                                              | 2 h 26 min                                  | Extra coins alone hardly matter                                                                                          |
+| A 2× reward offer only, once per 20-min session                                                     | 2 h 26 min                                  | Extra coins alone hardly matter                                                                                          |
 | **Full refill**, every 4 min                                                                        | **22 min**                                  | The refill continues the run from its furthest point, so the player reaches new content long before their upgrades would |
 | 25% refill, once per session                                                                        | 1 h 03 min                                  | Even one push past the player's best compounds                                                                           |
 | Second chance: only below 80% of the player's best, 40% refill                                      | 2 h 05 min (10th percentile 1 h 02 min)     | A run cut short plus 40% could still overshoot the best                                                                  |
@@ -200,9 +206,9 @@ Reference: a Phaser 3 game built with this kit (December 2026). It was a progres
 
 **The rule to keep:** a "keep playing" reward that pushes players past their normal progress can compress a 2–4 hour game into about 20 minutes. Make such rewards **restore**, not **advance**: a second chance after a bad run that brings the player back to their usual result. A reward that pushes past the player's progression frontier pays back for hours and compresses the whole game. Simulate the economy with ads on.
 
-The kit's "+1 life" follows this rule: it gives back one life, once per run, and the run's time limit does not change.
+The `extraLife` example in `src/game/data/ads.ts` is meant to follow this rule: give back one life, once per run, and leave the rest of the run (its time limit, its rewards) unchanged.
 
-In the kit: `src/game/sim/catchSim.ts` simulates one run of the placeholder; the kit has no balance script. Give your game's economy simulator (see [03-phases.md](03-phases.md), Phase 3) an ads mode that calls the same `adPolicy` functions (for example `npm run balance -- --ads`), and record the result in your balance report.
+In the kit: the skeleton has no economy, so there is no simulator and no balance script. Give your game's economy simulator (see [03-phases.md](03-phases.md), Phase 3) an ads mode that calls the same `adPolicy` functions (for example `npm run balance -- --ads`), and record the result in your balance report.
 
 ## 9. Test checklist
 
@@ -213,26 +219,26 @@ In the kit: `src/game/sim/catchSim.ts` simulates one run of the placeholder; the
 - [ ] No reward on an error, even after the ad started.
 - [ ] Nothing is requested in builds without ads.
 - [ ] Platform against a fake SDK: error-code mapping (`adsDisabled`, `adblock`, unknown codes, a throwing request), the watchdog, one ad at a time, an ad blocker found at start-up.
-- [ ] Simulator: rewards are applied only as the rules allow.
+- [ ] Your game's simulator (if it has one): rewards are applied only as the rules allow.
 
-**Real SDK, localhost test mode** (`npm run dev:full`, then `node tools/qa/ads-real.mjs` or by hand with relaxed pacing):
+**Real SDK, localhost test mode** (`npm run dev:full`, then `node tools/qa/ads-real.mjs` or by hand with relaxed pacing). `ads-real.mjs` checks the midgame ad at the break only. When your game adds rewarded offers, add a run there that clicks one.
 
 - [ ] Ads show the SDK's test overlay text.
 - [ ] During the test ad the game is paused, muted and input-blocked. Afterwards play, audio and input come back.
-- [ ] The midgame ad appears only at the break (run → results), and then no "2× coins" offer follows on that break.
-- [ ] A rewarded "+1 life" continues the run, and pays only after the ad.
-- [ ] After a "+1 life" offer, neither a midgame ad nor a "2× coins" offer appears at that run's break.
-- [ ] `npm run dev:basic`: no offers appear, even with relaxed pacing.
+- [ ] The midgame ad appears only at the break (run → results), and then no rewarded offer follows on that break.
+- [ ] If your game has a "keep playing" offer: it continues the run, and pays only after the ad.
+- [ ] After a "keep playing" offer, neither a midgame ad nor another offer appears at that run's break.
+- [ ] `npm run dev:basic`: no ads and no offers appear, even with relaxed pacing.
 
 **Fake SDK, error paths** (`npm run dev:full`, then `node tools/qa/ads-fake.mjs [url] [scenario]`). The ad scenarios and their expected behaviour:
 
-| Scenario                | Expected                                                                                                                                                                       |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `doubleCoins`           | The midgame ad is unfilled, so "2× coins" appears next to "Continue". During the video: paused and muted. Afterwards the reward is paid once and only the plain button remains |
-| `extraLife`             | Losing the last life shows the "+1 life" offer. After the video the run continues with 1 life. The SDK calls end with `gameplayStop`, `requestAd:rewarded`, `gameplayStart`    |
-| `rewardedError`         | The video is unfilled: no reward. The button is removed. "No video right now" shows. Input is unblocked                                                                        |
-| `adblock`               | No ad request at all, so no "keep playing" offer. The Results screen shows the one-line notice                                                                                 |
-| `adsDisabledForSession` | The first request answers `adsDisabled`. No further ad requests for the visit, no video buttons                                                                                |
+| Scenario                | Expected                                                                                                                                                                                                               |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `midgameAtBreak`        | Finish ends the run and the midgame ad plays at the break. During the ad: paused, muted and input blocked. Afterwards all three come back. The SDK calls end with `gameplayStart`, `gameplayStop`, `requestAd:midgame` |
+| `adblock`               | No ad request at all. Ads are marked as blocked and unavailable. The run still reaches the Results screen                                                                                                              |
+| `adsDisabledForSession` | The first request answers `adsDisabled`. No further ad requests for the visit, no video buttons                                                                                                                        |
+
+When your game adds rewarded offers, add scenarios for them: the offer appears next to an equal "Continue"; after the video the reward is paid once; an unfilled video pays nothing, removes the button and shows a short message; with an ad blocker, the one-line notice shows in place of the button.
 
 **Developer Portal Preview tool, full build only** (after an invitation to Full Launch):
 

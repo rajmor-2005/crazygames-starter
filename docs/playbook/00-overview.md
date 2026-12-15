@@ -6,13 +6,13 @@ The CrazyGames rules in this playbook were checked against docs.crazygames.com o
 
 ## What is in the kit
 
-| Part              | Where                    | What it gives you                                                                                                                                                                                                                                   |
-| ----------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Playbook          | `docs/playbook/`         | This handbook. Engine-neutral and genre-neutral rules, the phased process, checklists.                                                                                                                                                              |
-| Starter template  | the repository itself    | Vite, TypeScript (strict) and Phaser 3 with a tiny placeholder game, "Catch Starter" (Boot → Home → Play → Results). It includes the platform SDK wrapper, saves, ad pacing, responsive layout, procedural audio, QA scripts and store-asset tools. |
-| Claude Code skill | `skill/crazygames-game/` | `/crazygames-game` runs the same phased process with Claude for every new game.                                                                                                                                                                     |
-| Game templates    | `docs/game/`             | Fill-in documents for your new game (design, store listing, QA report, submission checklist and more).                                                                                                                                              |
-| Game setup script | `tools/init-game.mjs`    | `npm run init-game -- "Title"` turns a fresh copy of the kit into your game's repository.                                                                                                                                                           |
+| Part              | Where                    | What it gives you                                                                                                                                                                                                                               |
+| ----------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Playbook          | `docs/playbook/`         | This handbook. Engine-neutral and genre-neutral rules, the phased process, checklists.                                                                                                                                                          |
+| Starter template  | the repository itself    | Vite, TypeScript (strict) and Phaser 3 with an empty starting game, the skeleton (Boot → Home → Play → Results). It includes the platform SDK wrapper, saves, ad pacing, responsive layout, procedural audio, QA scripts and store-asset tools. |
+| Claude Code skill | `skill/crazygames-game/` | `/crazygames-game` runs the same phased process with Claude for every new game.                                                                                                                                                                 |
+| Game templates    | `docs/game/`             | Fill-in documents for your new game (design, store listing, QA report, submission checklist and more).                                                                                                                                          |
+| Game setup script | `tools/init-game.mjs`    | `npm run init-game -- "Title"` turns a fresh copy of the kit into your game's repository.                                                                                                                                                       |
 
 The code has three parts:
 
@@ -20,11 +20,13 @@ The code has three parts:
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/core/`   | Engine-free TypeScript: platform, saves, ads, viewport, fixed step, seeded random, timing marks, clock. ESLint forbids importing Phaser here. Unit-tested. |
 | `src/engine/` | Phaser 3 glue: scaler, scene base, UI widgets, audio. Replace this folder if you change engine.                                                            |
-| `src/game/`   | Your game: data, save schema, session, simulation, scenes. Replace the placeholder with your game.                                                         |
+| `src/game/`   | Your game: data, save schema, session, scenes (and later your simulation). It starts as the skeleton: build your game here.                                |
 
-### The placeholder game and its words
+### The skeleton and its words
 
-The template ships with "Catch Starter": items fall, and the player moves a basket to catch coins and dodge hazards. The playbook uses its words as examples: a **run** (one round of play), the scenes **`Home` → `Play` → `Results`**, **the break** (`Play` → `Results`, the natural place for an ad), an **upgrade** and **coins**. Your game replaces all of them with its own scenes, words and progression (or none). Read "run" as "one round, level or match".
+The template ships with the empty starting game (skeleton): a Home screen with the title, a PLAY button and sound and music toggles; a Play screen that says "Your game goes here", with a timer and a Finish button; and a Results screen that counts the runs played. It has no rules, art or rewards of its own. It does the platform work correctly (gameplay events, saves, the ad break), so you keep that when you build your game in it.
+
+The playbook uses its words: a **run** (one round of play), the scenes **`Home` → `Play` → `Results`**, and **the break** (`Play` → `Results`, the natural place for an ad). Your game adds its own scenes, words and progression (or none). Read "run" as "one round, level or match".
 
 ## Start a new game from the kit
 
@@ -32,13 +34,13 @@ The template ships with "Catch Starter": items fall, and the player moves a bask
 2. Clone your new repository.
 3. Run `npm ci`.
 4. Run `npm run init-game -- "Your Game Title"`. Add `--id your-game-id` to choose the id yourself (lowercase letters, digits and dashes). Add `--dry-run` to see the changes first.
-5. Run `npm run dev` and open `http://localhost:5173/`. You should see the placeholder game with your title. Run `npm run check`: it must pass. Commit.
-6. Replace `src/game/` step by step, following [03-phases.md](03-phases.md). With Claude Code, run `/crazygames-game` and describe the game.
+5. Run `npm run dev` and open `http://localhost:5173/`. You should see the skeleton with your title. Run `npm run check`: it must pass. Commit.
+6. Build your game in `src/game/` step by step, following [03-phases.md](03-phases.md). With Claude Code, run `/crazygames-game` and describe the game.
 
 What `init-game` does:
 
 - Sets `GAME_TITLE` and `GAME_ID` in `src/config.ts`, and the name and version in `package.json`.
-- Copies the `docs/game/*.md` templates into `docs/`, and writes a game `README.md`, `CHANGELOG.md` and `CLAUDE.md`.
+- Copies the `docs/game/*.md` templates into `docs/`, and writes a game `README.md`, `CHANGELOG.md`, `AGENTS.md` and `CLAUDE.md` (the instructions for AI agents).
 - Keeps `docs/playbook/` as a read-only snapshot and adds `docs/playbook/SNAPSHOT.md`. The live playbook lives in the kit repository and in the installed skill.
 - Removes the kit-only parts: `skill/`, `tools/install-skill.mjs`, `tools/check-sources.mjs`, the docs-check workflow, and the placeholder covers and screenshots.
 

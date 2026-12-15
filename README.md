@@ -2,12 +2,12 @@
 
 [![Deploy demo to GitHub Pages](https://github.com/rajmor-2005/crazygames-starter/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/rajmor-2005/crazygames-starter/actions/workflows/deploy-pages.yml)
 
-**Live demo of the placeholder game:** https://rajmor-2005.github.io/crazygames-starter/
+**Live demo of the empty starting game:** https://rajmor-2005.github.io/crazygames-starter/
 
 A reusable starting point for **any** HTML5 game you make for [CrazyGames](https://docs.crazygames.com/): whatever the genre, whatever the idea. Create a new repository from this template, run one command, and you start with everything a CrazyGames game needs already built and tested, plus a handbook for the rest.
 
 - **A playbook.** [`docs/playbook/`](docs/playbook/00-overview.md) is a step-by-step handbook for making, testing and shipping a CrazyGames HTML5 game. It covers requirements, SDK, ads, layout, performance, QA, covers and videos, the Developer Portal form field by field, and what to do after launch. Every CrazyGames rule cites the docs page it comes from and the date it was verified.
-- **A starter codebase.** Vite + TypeScript + Phaser 3. The engine-free core has the CrazyGames SDK wrapper, saves, ad pacing and responsive layout. A tiny placeholder game, "Catch Starter", shows every piece working together; you replace it with your own game.
+- **A starter codebase.** Vite + TypeScript + Phaser 3. The engine-free core has the CrazyGames SDK wrapper, saves, ad pacing and responsive layout, all already wired up and tested. The game itself starts **empty**: a title, PLAY, an empty play screen and a results screen, so you build your own game inside it.
 - **Tools.** Validated CrazyGames upload zips, a size budget and browser QA scripts. Covers and preview videos are rendered from your game itself.
 - **A Claude Code skill.** `/crazygames-game` runs the same phased process for every new game, and keeps this kit up to date when CrazyGames changes its rules.
 
@@ -15,7 +15,7 @@ A reusable starting point for **any** HTML5 game you make for [CrazyGames](https
 | -------------------------------------------- | ------------------------------------- | ------------------------------------------- |
 | ![Home screen](docs/images/desktop-home.jpg) | ![Play](docs/images/desktop-play.jpg) | ![Results](docs/images/desktop-results.jpg) |
 
-_The placeholder game that ships with the template._
+_The empty starting game that ships with the template: everything around the game is ready, and the play screen is yours._
 
 ## Start a new game
 
@@ -32,14 +32,18 @@ _The placeholder game that ships with the template._
    `init-game` does four things:
    - sets the title and id (save keys, zip names) everywhere;
    - copies the document templates into `docs/` (design, store listing, submission checklist, QA report, playtest guide, preview video);
-   - writes the game's `README.md`, `CHANGELOG.md` and `CLAUDE.md`;
+   - writes the game's `README.md`, `CHANGELOG.md`, `AGENTS.md` and `CLAUDE.md` (instructions for AI agents);
    - removes the parts only the kit needs.
 
    Add `--dry-run` to see the changes first.
 
-3. Commit, then follow [docs/playbook/03-phases.md](docs/playbook/03-phases.md): design first, then replace `src/game/` step by step. With Claude Code, run `/crazygames-game` and describe your game.
+3. Commit, then follow [docs/playbook/03-phases.md](docs/playbook/03-phases.md): design first, then build your game inside `src/game/` (put the play in `PlayScene.step`). With Claude Code, run `/crazygames-game` and describe your game.
 
 The kit stays the source of truth. Your game keeps a snapshot of the playbook. The live version is in this repository and in the installed skill.
+
+## For AI agents (Claude, Codex, Cursor, Copilot, Gemini…)
+
+[AGENTS.md](AGENTS.md) holds everything an AI agent needs: what the repo is, where each rule is, the exact steps for a new game, the hard rules, the code map, the commands, and a quick reference of the CrazyGames rules. [CLAUDE.md](CLAUDE.md) imports it for Claude Code. So you never have to explain CrazyGames again; just describe the game.
 
 ## What is inside
 
@@ -64,7 +68,7 @@ flowchart TB
 | `src/core/ads/`          | `AdService`, the only door to ads, and `adPolicy`: pure pacing rules, one ad moment per break, rewards only on `adFinished`                                                                                                                               |
 | `src/core/*.ts`          | Adaptive design-unit viewport, fixed-step runner, seeded RNG, timing marks, a skippable clock                                                                                                                                                             |
 | `src/engine/`            | Responsive scaler (device resolution, any iframe), scene base, buttons, toasts, procedural audio and icons                                                                                                                                                |
-| `src/game/`              | The placeholder game: Boot → Home → Play → Results. It has an upgrade, rewarded "2× coins" and "+1 life", and a midgame ad at the break                                                                                                                   |
+| `src/game/`              | **The empty starting game:** Boot → Home (title, PLAY) → Play (empty, with Finish) → Results. It already calls the platform events, saves runs, and has the midgame ad at the break; rewarded offers are a commented example in `src/game/data/ads.ts`    |
 | `src/debug/`             | Dev only: debug menu (skip time, coins, relaxed ad pacing, reset), URL flags, cover scene                                                                                                                                                                 |
 | `tools/`                 | `check-size.ts`, `package.ts` (zips), `check-sources.mjs` (docs freshness), `install-skill.mjs`, `qa/`, `store/`                                                                                                                                          |
 | `docs/playbook/`         | The handbook, `lessons-learned.md`, `deprecated.md`, `CHANGELOG.md`, `sources.json`                                                                                                                                                                       |

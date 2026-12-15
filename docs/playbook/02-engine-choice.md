@@ -14,7 +14,7 @@ Whatever you choose, the CrazyGames rules are the same. See [01-requirements.md]
 
 ## Phaser 3: the kit default
 
-The kit uses Phaser 3.90, TypeScript and Vite (`"phaser": "^3.90.0"` in `package.json`). The placeholder game runs on it.
+The kit uses Phaser 3.90, TypeScript and Vite (`"phaser": "^3.90.0"` in `package.json`). The empty starting game (skeleton) runs on it.
 
 ### Why Phaser 3
 

@@ -135,16 +135,16 @@ Also:
 
 ## 7. Accessibility basics
 
-| Item             | Kit target                                                                                       | How the kit meets it                                                                                                                  |
-| ---------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Tap targets      | **At least 44 CSS px** on every screen (a common WCAG/platform guideline, not a CrazyGames rule) | Buttons of 58 DU or more (`MIN_TAP_TARGET_CSS_PX` in `theme.ts`). A unit test checks 58 DU ≥ 44 CSS px on 360 px phones               |
-| Body text        | At least 16 CSS px on every CrazyGames iframe size listed in section 1                           | Body text is 20 DU. A unit test checks every listed size                                                                              |
-| Smallest text    | **No smaller than about 12 CSS px**, even on a 360 px phone                                      | Secondary text is 16 DU or more. A unit test checks 16 DU ≥ 12 CSS px on 360 px phones                                                |
-| Contrast         | Light text on dark backgrounds, with an outline                                                  | Near-white text (`#fffaf0`) with a dark navy outline (`#0b1630`): `UI_COLORS` in `theme.ts`. Game colours chosen for their background |
-| Not colour alone | Important states also differ in shape                                                            | Hazards are spiky, coins are round. Item tiers can add detail per tier: a ring, studs, a double ring, rays, rays and stars            |
-| Little reading   | Icons and numbers first. All strings in one file                                                 | A wordless `← →` hint on the first run, gone once the player steers. All strings in `src/game/data/strings.ts`, ready for translation |
-| Sound control    | Separate music and sound toggles, plus a key                                                     | Two buttons on Home, and **M** toggles both. The platform mute overrides them                                                         |
-| Keyboard         | Keys by physical position (`KeyboardEvent.code`), never Escape                                   | The arrow keys and A/D; Space or Enter for the main button. No Escape                                                                 |
+| Item             | Kit target                                                                                       | How the kit meets it                                                                                                                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Tap targets      | **At least 44 CSS px** on every screen (a common WCAG/platform guideline, not a CrazyGames rule) | Buttons of 58 DU or more (`MIN_TAP_TARGET_CSS_PX` in `theme.ts`). A unit test checks 58 DU ≥ 44 CSS px on 360 px phones                                                              |
+| Body text        | At least 16 CSS px on every CrazyGames iframe size listed in section 1                           | Body text is 20 DU. A unit test checks every listed size                                                                                                                             |
+| Smallest text    | **No smaller than about 12 CSS px**, even on a 360 px phone                                      | Secondary text is 16 DU or more. A unit test checks 16 DU ≥ 12 CSS px on 360 px phones                                                                                               |
+| Contrast         | Light text on dark backgrounds, with an outline                                                  | Near-white text (`#fffaf0`) with a dark navy outline (`#0b1630`): `UI_COLORS` in `theme.ts`. Game colours chosen for their background                                                |
+| Not colour alone | Important states also differ in shape                                                            | Your game's job: the skeleton has no game items. For example, spiky hazards and round coins; item tiers can add detail per tier (a ring, studs, a double ring, rays, rays and stars) |
+| Little reading   | Icons and numbers first. All strings in one file                                                 | All strings in `src/game/data/strings.ts`, ready for translation. Your game adds wordless hints, for example a `← →` hint on the first run that goes once the player steers          |
+| Sound control    | Separate music and sound toggles, plus a key                                                     | Two buttons on Home, and **M** toggles both. The platform mute overrides them                                                                                                        |
+| Keyboard         | Keys by physical position (`KeyboardEvent.code`), never Escape                                   | Space or Enter presses the main button on every screen. No Escape. Your game adds its own keys (for example the arrow keys and A/D)                                                  |
 
 Check contrast with any contrast checker on a screenshot. Check sizes with the unit tests and the matrix script (section 9).
 
@@ -162,7 +162,7 @@ These come from a real game built with this kit. They apply to any game with a H
 - Fix: take panel heights from the **measured** text height:
 
 ```ts
-const hint = addText(scene, 0, 124, STRINGS.offerHint, style, vp).setWordWrapWidth(w - 40);
+const hint = addText(scene, 0, 124, longText, style, vp).setWordWrapWidth(w - 40);
 const buttonY = 124 + hint.height + 24 + 36; // below the wrapped text, whatever its height
 const panelHeight = buttonY + 36 + 24;
 ```
@@ -189,7 +189,7 @@ const panelHeight = buttonY + 36 + 24;
 | Huge                        | 2560×1440, 3840×2160                                                                                                              |
 | Square and portrait         | 600×600, 360×640, 1080×1920                                                                                                       |
 
-- [ ] **touch:** emulated phones in Chromium (390×844 portrait, 844×390 landscape, 360×640): tap PLAY to start, drag a finger to steer, no errors.
+- [ ] **touch:** emulated phones in Chromium (390×844 portrait, 844×390 landscape, 360×640): tap PLAY to start, then tap Finish, no errors. When your game has touch controls (for example dragging to steer), add them to the script.
 
 At 320×180 everything should be present and usable, but small. That is below CrazyGames' smallest listed size.
 

@@ -48,7 +48,7 @@ Some practical checks:
 - Use the game's real art. A cover that promises a different game loses players in the first minute, and that hurts conversion.
 - Keep strong contrast between the focal point and the background.
 
-**Example: the placeholder game's cover** (`src/debug/CoverScene.ts`). One big glowing gem drops into the basket: the single focal point. A few small, dimmed coins hint at collecting without competing with it. The bold title has a warm gradient and a dark outline. A new game replaces this art and keeps the layout logic.
+**Example: the skeleton's cover** (`src/debug/CoverScene.ts`). The bold title has a warm gradient and a dark outline. Below it, one glowing circle is a placeholder for the single focal point. A few small, dim shapes around it add depth without competing with it. A new game replaces the circle with its main character or object, large and centred, and keeps the layout logic (title placement and `LABEL_ZONES`).
 
 ## 2. The label zone
 
@@ -137,15 +137,15 @@ CrazyGames plays a short, muted preview when players hover the cover.
 
 **What a good video shows** (kit guideline): the main action within the first seconds after the cover, a moment of skill, some variety or progress, the reward, and the loop closing (for example an upgrade, an unlock or the next level).
 
-**The placeholder game's shot list** (16.5 s at 30 FPS), as it ships in `tools/store/videos.mjs`. A new game replaces it (section 7):
+**The skeleton's shot list** (16 s at 30 FPS), as it ships in `tools/store/videos.mjs`. A new game edits it (section 7):
 
-| #   | Shot                                                                 | Length |
-| --- | -------------------------------------------------------------------- | ------ |
-| 1   | The cover                                                            | 1 s    |
-| 2   | Home: PLAY presses itself, and the run starts                        | 5 s    |
-| 3   | Later in the run: faster items, more hazards, the autopilot catching | 6 s    |
-| 4   | Results: the score and the coins count up                            | 3 s    |
-| 5   | Back home: an upgrade bought on camera                               | 1.5 s  |
+| #   | Shot                                                                                          | Length |
+| --- | --------------------------------------------------------------------------------------------- | ------ |
+| 1   | The cover                                                                                     | 1 s    |
+| 2   | Home: PLAY presses itself, and the run starts                                                 | 5 s    |
+| 3   | Later in the run (the empty Play screen and its timer). In your game: the best moment of play | 4 s    |
+| 4   | Results: "Run over" and the run count                                                         | 2.5 s  |
+| 5   | Back home, ready for the next run                                                             | 3.5 s  |
 
 ## 5. How `tools/store/videos.mjs` works
 
@@ -163,7 +163,7 @@ The script reads `cover-landscape-1920x1080.png` and `cover-video-portrait-1080x
 
 **What it does, step by step:**
 
-1. For each video, it opens a headless browser page at the exact video size, with `deviceScaleFactor: 1`, on `http://localhost:5173/?demo=1`. In demo mode (attract mode) the game plays itself.
+1. For each video, it opens a headless browser page at the exact video size, with `deviceScaleFactor: 1`, on `http://localhost:5173/?demo=1`. In demo mode (attract mode) the game presses its own buttons: the skeleton presses PLAY after 1.2 s, Finish after 8 s of play and Continue after 3 s on Results. Your game should also play itself (an autopilot).
 2. It waits for the first scene, then runs a recording function inside the page. The page reaches the game through the dev hook `window.__dev.game`.
 3. It **stops Phaser's loop** with `game.loop.stop()`. From now on, game time moves only when the script steps it.
 4. For every frame it calls `game.step(time, 1000 / 30)`, with `time` advanced by 1000/30 ms each time. Then it copies the WebGL canvas into a 2D canvas in the same task, while the WebGL frame is still there.
@@ -197,12 +197,12 @@ The page loads mediabunny from `/node_modules/mediabunny/dist/bundles/mediabunny
 
 ## 6. Gotchas
 
-| Problem                                                                          | Cause                                                                                                                                                                                                                          | Fix                                                                                                                                                                                                                                                                            |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `VideoEncoder` (WebCodecs) is undefined, so encoding fails                       | WebCodecs exists only in a **secure context**: `localhost` or `https`. A LAN address such as `http://192.168.1.20:5173/` (from `npm run dev -- --host`) is not secure.                                                         | Record against `http://localhost:5173/`.                                                                                                                                                                                                                                       |
-| The skip never finishes: "never reached: …", or the game stops at a scene change | A synchronous `for` loop of `game.step()` never yields. Promise callbacks never run, so game code that awaits something never continues. For example, the kit's Play → Results hand-over awaits the ad break, even with no ad. | Yield after every step in the skip loop with `await null`. The recording loop already yields at each `await source.add(...)`.                                                                                                                                                  |
-| A "new area" banner, a tutorial hint or a welcome panel covers the hero          | First-time content shows banners, tutorial hints and welcome panels. They also block the automatic start.                                                                                                                      | In demo mode, **pre-unlock the content** before the first frame: mark areas or levels as reached, mark tutorials as done, dismiss welcome panels. In demo mode the placeholder game adds 400 coins, buys 4 upgrades and skips its first-run hint (`src/main.ts`, `PlayScene`). |
-| Checking frames with a `<video>` element shows old frames                        | `<video>` seeking in headless Edge showed **stale frames**, so a good video looked broken.                                                                                                                                     | Verify by **decoding** with mediabunny: `Input` + `CanvasSink`. When you give `CanvasSink` both `width` and `height`, you must also give `fit: 'fill'`.                                                                                                                        |
+| Problem                                                                          | Cause                                                                                                                                                                                                                          | Fix                                                                                                                                                                                                                                                                      |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `VideoEncoder` (WebCodecs) is undefined, so encoding fails                       | WebCodecs exists only in a **secure context**: `localhost` or `https`. A LAN address such as `http://192.168.1.20:5173/` (from `npm run dev -- --host`) is not secure.                                                         | Record against `http://localhost:5173/`.                                                                                                                                                                                                                                 |
+| The skip never finishes: "never reached: …", or the game stops at a scene change | A synchronous `for` loop of `game.step()` never yields. Promise callbacks never run, so game code that awaits something never continues. For example, the kit's Play → Results hand-over awaits the ad break, even with no ad. | Yield after every step in the skip loop with `await null`. The recording loop already yields at each `await source.add(...)`.                                                                                                                                            |
+| A "new area" banner, a tutorial hint or a welcome panel covers the hero          | First-time content shows banners, tutorial hints and welcome panels. They also block the automatic start.                                                                                                                      | In demo mode, **pre-unlock the content** before the first frame: mark areas or levels as reached, mark tutorials as done, dismiss welcome panels. The skeleton has nothing to pre-unlock; `src/main.ts` has a commented spot where demo mode can set up a mid-game save. |
+| Checking frames with a `<video>` element shows old frames                        | `<video>` seeking in headless Edge showed **stale frames**, so a good video looked broken.                                                                                                                                     | Verify by **decoding** with mediabunny: `Input` + `CanvasSink`. When you give `CanvasSink` both `width` and `height`, you must also give `fit: 'fill'`.                                                                                                                  |
 
 **Verifying a video.** This sketch runs inside a `localhost` page of the dev server (for WebCodecs and the module path). `blob` is the MP4 file, for example served to the page with Playwright's `page.route`:
 
@@ -221,17 +221,17 @@ Draw a few frames (0 s, 2 s, 6 s, 12 s and so on) side by side into one contact 
 ## 7. Editing the shot list for a new game
 
 1. **Plan 4–6 shots** in your game's `docs/preview-video.md` (template: [docs/game/preview-video.md](../game/preview-video.md)). The total with the 1 s cover must be 15–20 s. Start with the main action, end with the reward or the loop closing.
-2. **Make demo mode interesting.** `?demo=1` should start from a mid-game save, with content pre-unlocked, tutorials marked done and no popups. An autopilot plays, and the buttons press themselves. Demo mode is dev-only; production builds ignore the flag.
+2. **Make demo mode interesting.** `?demo=1` should start from a mid-game save, with content pre-unlocked, tutorials marked done and no popups. Your game's autopilot plays, and the buttons press themselves (the skeleton already presses PLAY, Finish and Continue). Demo mode is dev-only; production builds ignore the flag.
 3. **Edit the shot list** in `tools/store/videos.mjs`, between the `// ---- SHOT LIST` and `// ---- END OF SHOT LIST ----` markers inside `record()`. Each shot is a pair: skip off camera to the moment, then record it. The helpers `active(key)` (is this scene running?) and `scene(key)` (the scene object) read the game:
 
    ```js
-   await skipUntil(() => active('Play') && scene('Play').sim.time >= 16, 60, 'mid-run');
-   await shoot(6);
+   await skipUntil(() => active('Play') && scene('Play').elapsed >= 4, 60, 'mid-run');
+   await shoot(4);
    ```
 
    Write each condition from your own scenes and state: a scene key, a timer, a score, a level number.
 
-4. **One-off actions** go in the frame callback, for example `shoot(1.5, (i) => { if (i === 6) scene('Home').buyUpgrade(); })`. Call the scene's own method, so the action shows its normal feedback (sparkles, counters).
+4. **One-off actions** go in the frame callback, for example `shoot(1.5, (i) => { if (i === 6) scene('Play').endRun(); })` in the skeleton, or a purchase method of your game's shop scene. Call the scene's own method, so the action shows its normal feedback (sparkles, counters).
 5. **Keep the cover names** in the script's `VIDEOS` list in step with `tools/store/assets.mjs`.
 6. **Render and check:** covers first, then the videos. Check the length, the size (under 50 MB), no audio track and the first frame. Use the contact sheet from section 6.
 7. **Watch both videos full screen once** before you upload.
@@ -287,6 +287,6 @@ Also write a **short description** of one or two sentences, for any field that n
 
 - **Category:** the main thing the player does, in the word a player would browse for.
 - **Tags:** first the mechanics (what the player does), then the style (2D, 3D, pixel) and the mood. Describe the play, not the theme alone. Use only tags that are true for the game.
-- **Example, the placeholder game:** category Arcade; tags such as Skill, 2D and Collect (all three were in the portal's list on 2026-12-13).
+- **Example, a simple 2D arcade game where the player collects things:** category Arcade; tags such as Skill, 2D and Collect (all three were in the portal's list on 2026-12-13).
 
 **Template:** fill in your game's `docs/store-listing.md` (template: [docs/game/store-listing.md](../game/store-listing.md)). It holds the title and name check, both descriptions, controls, category, tags and the submission settings.
