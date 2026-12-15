@@ -4,8 +4,9 @@
  * screenshots it at 1920×1080, 800×1200 and 800×800.
  *
  * CrazyGames cover rules (docs/playbook/09-store-assets.md): one focal point, no text except
- * the title, no borders, not a plain screenshot, consistent across the sizes. Replace the art
- * below with your game's hero moment; keep the layout logic (title placement, label zone).
+ * the title, no borders, not a plain screenshot, consistent across the sizes. The art below is a
+ * placeholder: draw your game's hero moment instead, and keep the layout logic (title placement,
+ * label zone).
  */
 import type Phaser from 'phaser';
 import { GAME_TITLE } from '../config';
@@ -16,7 +17,6 @@ import { generateUiIcons } from '../engine/ui/icons';
 import { addText } from '../engine/ui/text';
 import { drawBackdrop } from '../game/scenes/backdrop';
 import { SceneKey } from '../game/scenes/keys';
-import { generateGameTextures, TextureKey } from '../game/textures';
 
 /**
  * CrazyGames overlays labels ("NEW", "HOT", …) on the top-left corner of covers. Measured from
@@ -45,7 +45,6 @@ export class CoverScene extends ResponsiveScene {
 
   create(): void {
     generateUiIcons(this);
-    generateGameTextures(this);
     this.enableResponsiveLayout();
   }
 
@@ -99,27 +98,22 @@ export class CoverScene extends ResponsiveScene {
     }
     const titleBottom = title.y + title.displayHeight / 2;
 
-    // The single focal point: a big glowing gem dropping into the basket.
-    const heroY = Math.max(titleBottom + unit * 0.24, H * 0.5);
+    // The single focal point (placeholder): one big glowing shape below the title. Replace it
+    // with your game's main character or object, large and centred.
+    const heroY = Math.max(titleBottom + unit * 0.3, H * 0.55);
     const glow = this.add.graphics();
     for (let i = 8; i > 0; i--) {
-      glow.fillStyle(0x6fe3ff, 0.045 * (9 - i)).fillCircle(cx, heroY, unit * 0.05 * i * 0.55);
+      glow.fillStyle(0xffc83d, 0.045 * (9 - i)).fillCircle(cx, heroY, unit * 0.05 * i * 0.6);
     }
+    glow.fillStyle(0xffc83d, 1).fillCircle(cx, heroY, unit * 0.13);
+    glow.fillStyle(0xfff3a0, 1).fillCircle(cx - unit * 0.04, heroY - unit * 0.04, unit * 0.04);
     root.add(glow);
-    root.add(this.add.image(cx, heroY, TextureKey.gem).setDisplaySize(unit * 0.26, unit * 0.26));
-    const basketW = unit * 0.5;
-    const basketY = Math.min(H - unit * 0.12, heroY + unit * 0.3);
-    root.add(
-      this.add.image(cx, basketY, TextureKey.basket).setDisplaySize(basketW, basketW * 0.375),
-    );
-
-    // A few small coins around it hint at collecting without competing with the gem.
+    // A few small, dim shapes around it add depth without competing with the focal point.
     for (let i = 0; i < 6; i++) {
       const side = i % 2 === 0 ? -1 : 1;
-      const x = cx + side * unit * rng.range(0.28, 0.55);
+      const x = cx + side * unit * rng.range(0.3, 0.55);
       const y = rng.range(titleBottom + unit * 0.05, H - unit * 0.1);
-      const size = unit * rng.range(0.06, 0.1);
-      root.add(this.add.image(x, y, TextureKey.coin).setDisplaySize(size, size).setAlpha(0.75));
+      root.add(this.add.circle(x, y, unit * rng.range(0.02, 0.04), 0x6fe3ff, 0.5));
     }
     root.add(title);
 

@@ -1,8 +1,8 @@
 /**
  * Development-only debug menu (a DOM overlay, never in production builds: it is loaded with a
  * dynamic import behind `import.meta.env.DEV`). Toggle it with the DEV button or the ` key.
- * Add your game's own cheats here: skipping time is how you test offline earnings, daily
- * bonuses and streaks without waiting a day.
+ * Add your game's own cheats here (add currency, unlock levels…). Skipping time is how you test
+ * offline earnings, daily bonuses and streaks without waiting a day.
  */
 import { clock } from '../core/clock';
 import type { PlatformService } from '../core/platform/PlatformService';
@@ -53,18 +53,6 @@ export function installDebugMenu(session: GameSession, { ads, platform }: DebugS
   const actions: [string, () => void][] = [
     ['Skip 1 h', skip(HOUR)],
     ['Skip 1 day', skip(24 * HOUR)],
-    [
-      '+100 coins',
-      () => {
-        session.debugAddCoins(100);
-      },
-    ],
-    [
-      '+10K coins',
-      () => {
-        session.debugAddCoins(10_000);
-      },
-    ],
     [
       'Ad pacing: real/relaxed',
       () => {

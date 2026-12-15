@@ -90,20 +90,18 @@ async function record({ coverDataUrl, fps }) {
     ctx.drawImage(cover, 0, 0, frameCanvas.width, frameCanvas.height);
     await emit();
   }
-  // 2. The home screen: PLAY presses itself, the run starts.
+  // 2. The home screen: PLAY presses itself (demo mode), the run starts.
   await skipUntil(() => active('Home'), 5, 'home');
   await shoot(5);
-  // 3. Later in the run: faster items, more hazards, the autopilot catching.
-  await skipUntil(() => active('Play') && scene('Play').sim.time >= 16, 60, 'mid-run');
-  await shoot(6);
-  // 4. The results: the score and coins count up.
+  // 3. Later in the run. In your game: the most exciting moment of play.
+  await skipUntil(() => active('Play') && scene('Play').elapsed >= 4, 60, 'mid-run');
+  await shoot(4);
+  // 4. The results.
   await skipUntil(() => active('Results'), 90, 'results');
-  await shoot(3);
-  // 5. Back home: an upgrade is bought on camera.
+  await shoot(2.5);
+  // 5. Back home, ready for the next run.
   await skipUntil(() => active('Home'), 30, 'home again');
-  await shoot(1.5, (i) => {
-    if (i === 6) scene('Home').buyUpgrade();
-  });
+  await shoot(3.5);
   // ---- END OF SHOT LIST ----
 
   source.close();

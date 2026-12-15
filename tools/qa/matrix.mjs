@@ -1,5 +1,5 @@
 // Layout and input matrix on a dev build: iframes from tiny to 4K (nothing clipped, buttons
-// reachable, tap targets >= 44 CSS px), touch phones (tap PLAY, steer by dragging), tab
+// reachable, tap targets >= 44 CSS px), touch phones (tap PLAY, tap Finish), tab
 // backgrounding (saved, audio suspended), and a corrupted save (restored, never lost).
 // Needs `npm run dev`. Usage: node tools/qa/matrix.mjs [devUrl] [section]
 // Sections: iframes, touch, background, saves.
@@ -119,24 +119,13 @@ const sections = {
       const pos = await buttonAt(page, 'Home', 'PLAY');
       await page.touchscreen.tap(pos.x, pos.y);
       await waitScene(page, 'Play', 10000);
-      // Drag to steer: the basket must follow the finger.
-      const before = await page.evaluate(
-        () => window.__dev.game.scene.getScene('Play').sim.basketX,
-      );
-      const cdp = await context.newCDPSession(page);
-      const y = phone.height * 0.7;
-      const touch = (type, x) =>
-        cdp.send('Input.dispatchTouchEvent', {
-          type,
-          touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
-        });
-      await touch('touchStart', phone.width * 0.5);
-      for (let i = 1; i <= 10; i++) await touch('touchMove', phone.width * (0.5 + i * 0.04));
-      await page.waitForTimeout(400);
-      await touch('touchEnd');
-      const after = await page.evaluate(() => window.__dev.game.scene.getScene('Play').sim.basketX);
+      // Tap Finish: the run ends and the results show.
+      await page.waitForTimeout(300);
+      const finish = await buttonAt(page, 'Play', 'Finish');
+      await page.touchscreen.tap(finish.x, finish.y);
+      await waitScene(page, 'Results', 10000);
       await page.screenshot({ path: join(out, `touch-${phone.width}x${phone.height}.png`) });
-      rows.push({ ...phone, tappedPlay: true, steered: after > before + 0.1 });
+      rows.push({ ...phone, tappedPlay: true, tappedFinish: true });
       await context.close();
     }
     return rows;
@@ -148,7 +137,7 @@ const sections = {
     await page.goto(url);
     await waitScene(page, 'Home');
     await page.mouse.click(5, 5); // a gesture, so audio is allowed to start
-    await page.evaluate(() => window.__dev.session.debugAddCoins(7));
+    await page.evaluate(() => window.__dev.session.finishRun());
     const hide = (hidden) =>
       page.evaluate((h) => {
         Object.defineProperty(document, 'visibilityState', {
@@ -160,7 +149,7 @@ const sections = {
     await hide(true);
     await page.waitForTimeout(300);
     const r = {
-      savedWhenHidden: (await readSave(page))?.coins === 7,
+      savedWhenHidden: (await readSave(page))?.runs === 1,
       audioSuspended: await page.evaluate(() => !window.__dev.audio.isRunning),
     };
     await hide(false);
@@ -176,8 +165,8 @@ const sections = {
     await first.goto(url);
     await waitScene(first, 'Home');
     await first.evaluate(() => {
-      window.__dev.session.debugAddCoins(5);
-      window.__dev.session.debugAddCoins(6);
+      window.__dev.session.finishRun();
+      window.__dev.session.finishRun();
     });
     // Closing saves the good state (pagehide). Then the main save is broken before the next
     // load, as a crash mid-write would: the backup must come back, with a notice.
@@ -187,19 +176,19 @@ const sections = {
       if (sessionStorage.getItem('qa:corrupted')) return;
       sessionStorage.setItem('qa:corrupted', '1');
       const key = Object.keys(localStorage).find((k) => k.endsWith(':save'));
-      if (key) localStorage.setItem(key, '{"version":2,"coins":');
+      if (key) localStorage.setItem(key, '{"version":1,"runs":');
     });
     await page.goto(url);
     await waitScene(page, 'Home');
     await page.waitForTimeout(400);
     const r = {
       loadStatus: await page.evaluate(() => window.__dev.session.loadStatus),
-      coinsAfterRestore: (await readSave(page))?.coins,
+      runsAfterRestore: (await readSave(page))?.runs,
       corruptCopyKept: await page.evaluate(() =>
         Object.keys(localStorage).some((k) => k.endsWith(':save:corrupt')),
       ),
     };
-    r.ok = r.loadStatus === 'restoredFromBackup' && r.coinsAfterRestore >= 5 && r.corruptCopyKept;
+    r.ok = r.loadStatus === 'restoredFromBackup' && r.runsAfterRestore >= 1 && r.corruptCopyKept;
     await page.screenshot({ path: join(out, 'save-restored.png') });
     await context.close();
     return r;

@@ -1,12 +1,11 @@
 // Full Launch dev build against the REAL CrazyGames SDK in its localhost test mode (it shows a
-// test ad instead of a real one). Run 1: a midgame ad at the run -> results break (so no "2×
-// coins" offer on that break: one ad moment per break). Run 2: the "+1 life" rewarded ad pays
-// only after the ad. Throughout: paused and muted while an ad plays, no errors. Uses relaxed
-// ad pacing via the dev hooks.
+// test ad instead of a real one): a midgame ad at the run -> results break, with the game
+// paused and muted while it plays, and no errors. Uses relaxed ad pacing via the dev hooks.
+// When your game adds rewarded offers, add a run here that clicks one.
 // Needs `npm run dev:full`. Usage: node tools/qa/ads-real.mjs [devUrl]
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { buttons, clickButton, launch, OUT_DIR, waitScene } from './lib.mjs';
+import { clickButton, launch, OUT_DIR, waitScene } from './lib.mjs';
 
 const url = process.argv[2] ?? 'http://localhost:5173/';
 const out = join(OUT_DIR, 'ads-real');
@@ -42,47 +41,17 @@ try {
       .catch(() => undefined);
   }, 150);
 
-  // A run ends on time -> the midgame break.
-  await page.keyboard.press('Space');
-  await waitScene(page, 'Play');
-  await page.evaluate(() => {
-    const sim = window.__dev.game.scene.getScene('Play').sim;
-    sim.score = 25;
-    sim.time = 1e6;
-  });
-  await page.waitForTimeout(1500);
-  await page.screenshot({ path: join(out, '1-midgame.png') });
-  await waitScene(page, 'Results', 60000);
-  await page.waitForTimeout(1800);
-  r.resultsButtons = await buttons(page, 'Results');
-  await page.screenshot({ path: join(out, '2-results.png') });
-  if (r.resultsButtons.includes('2× coins')) {
-    // Only when the pacing gave this break no midgame ad.
-    const before = await page.evaluate(() => window.__dev.session.data.coins);
-    await clickButton(page, 'Results', '2× coins');
-    await page.waitForTimeout(1500);
-    await page.screenshot({ path: join(out, '3-rewarded.png') });
-    await page.waitForFunction(() => !window.__dev.ads.busy, null, { timeout: 60000 });
-    await page.waitForTimeout(800);
-    r.coinsBefore = before;
-    r.coinsAfter = await page.evaluate(() => window.__dev.session.data.coins);
-  }
-  // Run 2: lose the last life -> rewarded "+1 life" -> the run continues.
-  await clickButton(page, 'Results', 'Continue');
-  await waitScene(page, 'Home');
+  // A run ends (Finish) -> the midgame break -> the results.
   await page.keyboard.press('Space');
   await waitScene(page, 'Play');
   await page.waitForTimeout(500);
-  await page.evaluate(() => (window.__dev.game.scene.getScene('Play').sim.lives = 0));
-  await page.waitForTimeout(600);
-  await clickButton(page, 'Play', '+1 life');
+  await clickButton(page, 'Play', 'Finish');
   await page.waitForTimeout(1500);
-  await page.screenshot({ path: join(out, '3-rewarded.png') });
-  await page.waitForFunction(() => !window.__dev.ads.busy, null, { timeout: 60000 });
-  r.afterRewarded = await page.evaluate(() => {
-    const play = window.__dev.game.scene.getScene('Play');
-    return { phase: play.phase, lives: play.sim.lives };
-  });
+  await page.screenshot({ path: join(out, '1-midgame.png') });
+  await waitScene(page, 'Results', 60000);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: join(out, '2-results.png') });
+  r.reachedResults = true;
   clearInterval(sample);
   r.whileAdOpen = {
     samples: during.length,

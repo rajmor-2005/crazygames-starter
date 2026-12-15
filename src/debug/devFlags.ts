@@ -3,8 +3,8 @@
  * - `?timescale=3` runs play 3× faster (quick playtests; the simulation stays fixed-step).
  * - `?cover=1` shows the store cover art instead of the game (tools/store/assets.mjs);
  *   add `&zones=1` to outline CrazyGames' label zone.
- * - `?demo=1` attract mode for recordings: the game presses its own buttons and an autopilot
- *   plays (tools/store/videos.mjs).
+ * - `?demo=1` attract mode for recordings: the game presses its own buttons (and, in your game,
+ *   an autopilot should play) for tools/store/videos.mjs.
  */
 function readNumber(name: string, fallback: number, min: number, max: number): number {
   if (!import.meta.env.DEV) return fallback;

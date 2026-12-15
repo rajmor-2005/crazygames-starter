@@ -10,7 +10,6 @@ import { AudioService } from './engine/audio/AudioService';
 import { setEngineContext } from './engine/context';
 import { ResponsiveScaler } from './engine/ResponsiveScaler';
 import { setGameContext } from './game/context';
-import { BALANCE } from './game/data/balance';
 import { AD_RULES } from './game/data/ads';
 import { SAVE_CODEC } from './game/save/migrations';
 import { BootScene } from './game/scenes/BootScene';
@@ -63,12 +62,8 @@ async function main(): Promise<void> {
 
   const saves = new KeyValueSaveService(platform.createStore(), GAME_ID, SAVE_CODEC);
   const session = GameSession.start(saves, () => clock.now());
-  if (import.meta.env.DEV && DEV_DEMO) {
-    // Attract mode (recordings): a few upgrades for a good-looking run, and coins to buy one
-    // more on camera.
-    session.debugAddCoins(400);
-    for (let i = 0; i < 4; i++) session.buyUpgrade();
-  }
+  // Attract mode (?demo=1, recordings): set up a good-looking mid-game save here, for example
+  // `if (import.meta.env.DEV && DEV_DEMO) session.debugGiveDemoProgress();`.
   const scaler = new ResponsiveScaler(container, VIEWPORT_OPTIONS);
   const audio = new AudioService();
   audio.setMusicEnabled(session.data.settings.music);
@@ -117,16 +112,9 @@ async function main(): Promise<void> {
   setEngineContext(game, { scaler, platform, audio });
   setGameContext(game, { session, ads });
 
-  // Progress for the platform (0–100, only moves forward). Here: the basket upgrade level.
-  let reportedProgress = -1;
-  const reportProgress = () => {
-    const percent = Math.round((session.data.upgrades.basket / BALANCE.basket.maxLevel) * 100);
-    if (percent <= reportedProgress) return;
-    reportedProgress = percent;
-    platform.reportProgress(percent);
-  };
-  reportProgress();
-  session.subscribe(reportProgress);
+  // Progress for the platform (0–100, only moves forward). Report your game's completion share
+  // once it has one, for example the share of levels cleared:
+  //   session.subscribe(() => { platform.reportProgress(percentComplete(session.data)); });
   // The scale manager needs the booted canvas before it can be resized.
   game.events.once(Phaser.Core.Events.READY, () => {
     scaler.attach(game);

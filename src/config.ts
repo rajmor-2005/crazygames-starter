@@ -7,13 +7,13 @@
  * Player-facing title: the HTML `<title>`, the cover and the home screen.
  * Before submitting, search CrazyGames to make sure the name is not already taken.
  */
-export const GAME_TITLE = 'Catch Starter';
+export const GAME_TITLE = 'CrazyGames Starter';
 
 /**
  * Stable machine id: save keys (`<id>:save`) and release zip names. Never change it after
  * launch, or every player loses their progress.
  */
-export const GAME_ID = 'catch-starter';
+export const GAME_ID = 'crazygames-starter';
 
 /** Page and canvas clear colour (keep in step with index.html). */
 export const BACKGROUND_COLOR = '#14213d';

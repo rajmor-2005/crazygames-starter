@@ -38,6 +38,7 @@ for (const vp of VIEWPORTS) {
     await waitScene(page, 'Play');
     await page.waitForTimeout(1500);
     await shot('2-play');
+    await clickButton(page, 'Play', 'Finish');
     await waitScene(page, 'Results', 60000);
     await page.waitForTimeout(2000);
     await shot('3-results');

@@ -40,7 +40,8 @@ for (const engine of ENGINES) {
     await waitForMark(page, 'game:first-play', 30000);
     r.play = frameStats(await sampleFrames(page, 300));
     await page.screenshot({ path: `${OUT_DIR}${tag}-2-play.png` });
-    // Wait for the run to end (time or lives) and the results to show.
+    // End the run (Enter, like the Finish button) and wait for the save.
+    await page.keyboard.press('Enter');
     await page.waitForFunction(
       () =>
         Object.keys(localStorage).some(
@@ -52,7 +53,7 @@ for (const engine of ENGINES) {
     await page.waitForTimeout(2500);
     await page.screenshot({ path: `${OUT_DIR}${tag}-3-results.png` });
     const save = await readSave(page);
-    r.savedAfterRun = save ? { runs: save.runs, coins: save.coins } : null;
+    r.savedAfterRun = save ? { runs: save.runs } : null;
   } catch (error) {
     r.failure = String(error).slice(0, 300);
   }
