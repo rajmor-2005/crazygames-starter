@@ -1,5 +1,9 @@
 # CrazyGames Game Kit
 
+[![Deploy demo to GitHub Pages](https://github.com/rajmor-2005/crazygames-starter/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/rajmor-2005/crazygames-starter/actions/workflows/deploy-pages.yml)
+
+**Live demo of the placeholder game:** https://rajmor-2005.github.io/crazygames-starter/
+
 A reusable starting point for **any** HTML5 game you make for [CrazyGames](https://docs.crazygames.com/): whatever the genre, whatever the idea. Create a new repository from this template, run one command, and you start with everything a CrazyGames game needs already built and tested, plus a handbook for the rest.
 
 - **A playbook.** [`docs/playbook/`](docs/playbook/00-overview.md) is a step-by-step handbook for making, testing and shipping a CrazyGames HTML5 game. It covers requirements, SDK, ads, layout, performance, QA, covers and videos, the Developer Portal form field by field, and what to do after launch. Every CrazyGames rule cites the docs page it comes from and the date it was verified.
