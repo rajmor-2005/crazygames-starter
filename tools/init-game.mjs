@@ -4,8 +4,8 @@
 //
 // It sets the title and id, copies the docs/game templates into docs/, writes the game's
 // README, CHANGELOG, AGENTS.md and CLAUDE.md, keeps docs/playbook as a snapshot, and removes the parts that
-// only the kit needs (the skill, the docs checker and its workflow, the placeholder covers and
-// screenshots). The placeholder game in src/game stays: replace it step by step.
+// only the kit needs (the skill, the docs checker and its workflow). The game's own files are
+// then created from docs/playbook/12-game-setup.md.
 // Node built-ins only, so it runs before `npm ci`.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -184,9 +184,9 @@ console.log(`
 ${dryRun ? 'Dry run: nothing was changed.' : `"${title}" (id ${id}) is ready.`}
 
 Next:
-  1. npm run check && npm run dev     (npm ci first if you have not; the placeholder game, now with your title)
-  2. git add -A && git commit -m "chore: start ${id} from the CrazyGames Game Kit ${kitVersion}"
-  3. Pick BACKGROUND_COLOR (src/config.ts and nothing else) and the favicon (index.html).
-  4. Fill in docs/design.md, then replace src/game step by step (docs/playbook/03-phases.md).
-     With Claude Code: /crazygames-game
+  1. Create the game files (index.html, src/main.ts, src/game/) from
+     docs/playbook/12-game-setup.md. With Claude Code: /crazygames-game does it for you.
+  2. npm run check && npm run dev     (npm ci first if you have not)
+  3. git add -A && git commit -m "chore: start ${id} from the CrazyGames Game Kit ${kitVersion}"
+  4. Fill in docs/design.md, then build the game phase by phase (docs/playbook/03-phases.md).
 `);

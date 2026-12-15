@@ -1,8 +1,8 @@
 # QA scripts
 
-Browser automation behind the test matrix in [docs/playbook/08-qa.md](../../docs/playbook/08-qa.md). They drive an installed **Microsoft Edge** by default; set `QA_BROWSER=chrome` to use Google Chrome. They run headless through `playwright-core` (a dev dependency that brings no browser of its own). Screenshots go to `tools/qa/out/`, which git ignores.
+Browser automation behind the test matrix in [docs/playbook/08-qa.md](../../docs/playbook/08-qa.md). Run them in a **game made from the kit**, not in the kit itself: the kit has no game for them to open. They drive an installed **Microsoft Edge** by default; set `QA_BROWSER=chrome` to use Google Chrome. They run headless through `playwright-core` (a dev dependency that brings no browser of its own). Screenshots go to `tools/qa/out/`, which git ignores.
 
-Scripts that need a **dev** build use the dev-only hooks on `window.__dev` (game, session, ads, platform, audio, scaler, clock) to start runs, find buttons by label and read state. Scripts that need a **production** build only use the timing marks (`game:*`, see `src/core/perf.ts`) and `localStorage`.
+Scripts that need a **dev** build use the dev-only hooks on `window.__dev` (game, session, ads, platform, audio, scaler, clock), which `bootGame()` in `src/engine/bootGame.ts` sets up, to start runs, find buttons by label and read state. Scripts that need a **production** build only use the timing marks (`game:*`, see `src/core/perf.ts`) and `localStorage`.
 
 ## Servers
 
@@ -27,7 +27,7 @@ Pass another URL as the first argument when a server runs on another port.
 
 ## For a new game
 
-The scripts drive the empty starting game (skeleton) that ships with the template: they press PLAY, then Finish, then Continue. They find buttons by their **label** (`clickButton(page, 'Home', 'PLAY')`) and scenes by **key**. When you rename scenes or buttons, update the labels here. The scripts end a run with the **Finish** button (`clickButton(page, 'Play', 'Finish')`), or with Enter in `browsers.mjs`; if your game has no such button, end the run another way, for example through the dev hooks on `window.__dev`. When your game adds rewarded offers or touch controls, add them to `ads-fake.mjs`, `ads-real.mjs` and the `touch` section of `matrix.mjs`.
+The scripts expect the scenes and buttons of the recipe in [docs/playbook/12-game-setup.md](../../docs/playbook/12-game-setup.md): the scenes `Home`, `Play` and `Results`, and the buttons PLAY, Finish and Continue, pressed in that order. They find buttons by their **label** (`clickButton(page, 'Home', 'PLAY')`) and scenes by **key**. When you rename scenes or buttons, update the labels here. The scripts end a run with the **Finish** button (`clickButton(page, 'Play', 'Finish')`), or with Enter in `browsers.mjs`; if your game has no such button, end the run another way, for example through the dev hooks on `window.__dev`. When your game adds rewarded offers or touch controls, add them to `ads-fake.mjs`, `ads-real.mjs` and the `touch` section of `matrix.mjs`.
 
 **Measurement noise.** CPU-throttled runs multiply any background load on the machine. Repeat a run that looks out of line before drawing conclusions.
 

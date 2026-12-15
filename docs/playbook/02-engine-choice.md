@@ -14,7 +14,7 @@ Whatever you choose, the CrazyGames rules are the same. See [01-requirements.md]
 
 ## Phaser 3: the kit default
 
-The kit uses Phaser 3.90, TypeScript and Vite (`"phaser": "^3.90.0"` in `package.json`). The empty starting game (skeleton) runs on it.
+The kit uses Phaser 3.90, TypeScript and Vite (`"phaser": "^3.90.0"` in `package.json`). The kit's engine glue (`src/engine/`) and the game recipe in [12-game-setup.md](12-game-setup.md) are built on it.
 
 ### Why Phaser 3
 
@@ -25,7 +25,7 @@ The kit uses Phaser 3.90, TypeScript and Vite (`"phaser": "^3.90.0"` in `package
   - play button → first play frame: 77 ms on desktop;
   - 60 FPS during a full run with a 4× slower CPU, on desktop and on a 390×844 phone viewport at 2× density.
 - **Art and audio in code.** You can draw every texture with Phaser graphics at runtime and make every sound with Web Audio. The reference game shipped zero asset files.
-- **The kit is ready.** `src/engine/` (scaler, scene base, UI widgets, audio), the cover scene, the QA scripts and the store tools all work with Phaser 3 today.
+- **The kit is ready.** `src/engine/` (`bootGame()`, scaler, scene base, cover-scene base, UI widgets, audio), the QA scripts and the store tools all work with Phaser 3 today.
 
 ### The size cost
 
@@ -52,13 +52,13 @@ Examples: Phaser 4, PixiJS, Three.js, or plain canvas.
 
 The kit is built so this is possible:
 
-| Folder                                               | What to do                                                                                                                                                                                                                 |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/core/`                                          | **Keep it.** It is engine-free (ESLint forbids importing Phaser there) and unit-tested: platform and SDK wrapper, saves and migrations, ads and ad pacing, viewport maths, fixed step, seeded random, timing marks, clock. |
-| `src/engine/`                                        | **Replace it.** This is the Phaser 3 glue.                                                                                                                                                                                 |
-| `src/game/scenes/`                                   | **Adapt it.** Scenes use the engine directly.                                                                                                                                                                              |
-| `src/game/` (data, save schema, session, simulation) | Keep the engine-free parts.                                                                                                                                                                                                |
-| `tools/`                                             | Keep. The QA and store scripts use the dev hooks and timing marks below, so keep those working.                                                                                                                            |
+| Folder                                                                     | What to do                                                                                                                                                                                                                 |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/core/`                                                                | **Keep it.** It is engine-free (ESLint forbids importing Phaser there) and unit-tested: platform and SDK wrapper, saves and migrations, ads and ad pacing, viewport maths, fixed step, seeded random, timing marks, clock. |
+| `src/engine/`                                                              | **Replace it.** This is the Phaser 3 glue.                                                                                                                                                                                 |
+| Your game's `src/game/scenes/` (from [12-game-setup.md](12-game-setup.md)) | **Adapt it.** Scenes use the engine directly.                                                                                                                                                                              |
+| Your game's `src/game/` (data, save schema, session, simulation)           | Keep the engine-free parts.                                                                                                                                                                                                |
+| `tools/`                                                                   | Keep. The QA and store scripts use the dev hooks and timing marks below, so keep those working.                                                                                                                            |
 
 ### Port checklist
 
@@ -67,8 +67,8 @@ The kit is built so this is possible:
 - [ ] **UI widgets** (`src/engine/ui/`: `Button`, `IconButton`, `text`, `theme`, `toast`, `icons`). Keep tap targets at least 44 CSS px and text readable at the CrazyGames iframe sizes (see 06-layout-and-accessibility.md).
 - [ ] **Audio hookup** (`src/engine/audio/`). The synth is Web Audio and does not need Phaser. Rewire it: call `unlock()` from every user gesture (iOS rule T9), suspend while the tab is hidden, follow the platform mute (`PlatformService.onMutedChange`), and turn off the new engine's own audio if you do not use it.
 - [ ] **Game loop and pause.** Drive `FixedStepRunner` (`src/core/fixedStep.ts`) from the engine's frame callback. The ad flow must be able to pause the loop and block input.
-- [ ] **Cover scene** (`src/debug/CoverScene.ts`). Redraw it in the new engine. Keep `?cover=1`, `&zones=1` and the label-zone check, so `tools/store/assets.mjs` still works.
-- [ ] **QA hooks.** In dev builds, keep `window.__dev = { game, session, clock, audio, ads, platform, scaler }`, and keep `?timescale=3` and `?demo=1` (attract mode for `tools/store/videos.mjs`).
+- [ ] **Cover scene** (`src/engine/CoverSceneBase.ts`). Redraw it in the new engine. The label-zone maths in `src/core/coverLayout.ts` is engine-free: keep using it. Keep `?cover=1`, `&zones=1` and the label-zone check, so `tools/store/assets.mjs` still works.
+- [ ] **Start-up and QA hooks** (`src/engine/bootGame.ts`). Rewrite `bootGame()` for the new engine. In dev builds, keep `window.__dev = { game, session, clock, audio, ads, platform, scaler }`, the debug menu, and the flags `?timescale=3` and `?demo=1` (attract mode for `tools/store/videos.mjs`) from `src/engine/debug/devFlags.ts`.
 - [ ] **Timing marks.** Keep the User Timing marks from `src/core/perf.ts`: `game:boot`, `game:textures-start`, `game:textures-ready`, `game:first-frame` (home screen drawn), `game:first-play` (first play frame drawn). `tools/qa/startup.mjs` reads them.
 - [ ] **Lint rule.** Change the ESLint rule that forbids `phaser` in `src/core/` to forbid the new engine instead.
 - [ ] **Size.** Run `npm run size` after the switch. The 5 MB budget still applies.

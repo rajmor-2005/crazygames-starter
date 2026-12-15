@@ -4,7 +4,7 @@ Where ads may appear, how often, how rewarded ads must behave, and how to keep t
 
 **Ads are for Full Launch only.** In Basic Launch, ads are disabled even when the SDK is integrated, and every ad request returns `adError` with the code `adsDisabled` (source: https://docs.crazygames.com/resources/basic-launch-metrics/ and https://docs.crazygames.com/requirements/ads/, verified 2026-12-13). In the kit, only `npm run build:full` (and `dev:full`) requests ads.
 
-Examples marked "kit" come from the empty starting game (skeleton) that ships with the template. It has **one** ad placement: a midgame ad at **the break** (Play → Results). Rewarded offers are fully supported by `src/core/ads/` (`AdService`, `adPolicy` and their unit tests), but the skeleton offers none. In the game they are a **commented example** in `src/game/data/ads.ts`, with two offers: `doubleReward` ("double this run's reward", on the Results screen) and `extraLife` ("keep playing", during a run). Section 2 lists their suggested starting values, and section 3 how to add one. Your game adds the placements it needs.
+Examples marked "kit" come from the kit's code and from the game recipe in [12-game-setup.md](12-game-setup.md) (the kit itself has no game). The recipe has **one** ad placement: a midgame ad at **the break** (Play → Results). Rewarded offers are fully supported by `src/core/ads/` (`AdService`, `adPolicy` and their unit tests), but the recipe offers none. They are a **commented example** in the recipe's `src/game/data/ads.ts`, with two offers: `doubleReward` ("double this run's reward", on the Results screen) and `extraLife` ("keep playing", during a run). Section 2 lists their suggested starting values, and section 3 how to add one. Your game adds the placements it needs.
 
 ## Sources
 
@@ -25,7 +25,7 @@ Examples marked "kit" come from the empty starting game (skeleton) that ships wi
 | Banner               | A static ad on a screen                           | Not during gameplay; only on screens that stay open 5+ s; max 2 per screen | The kit does not use banners                                                                   | [requirements/ads](https://docs.crazygames.com/requirements/ads/)                                                                        |
 | Any other ad network | -                                                 | **Not allowed.** Only SDK-served ads                                       | Third-party ads, external ads                                                                  | [requirements/ads](https://docs.crazygames.com/requirements/ads/), [requirements/intro](https://docs.crazygames.com/requirements/intro/) |
 
-**Natural breaks** are moments where play has already stopped and the player expects a pause: between the end of a run and its results screen, between levels. In the kit the **only** midgame slot is the automatic run → results transition (`PlayScene.endRun()` calls `ads.midgameBreak()`). A button press that navigates (Home, shop, settings, a collection screen) is never a slot.
+**Natural breaks** are moments where play has already stopped and the player expects a pause: between the end of a run and its results screen, between levels. In the recipe the **only** midgame slot is the automatic run → results transition (its `PlayScene.endRun()` calls `ads.midgameBreak()`). A button press that navigates (Home, shop, settings, a collection screen) is never a slot.
 
 ## 2. Frequency
 
@@ -38,11 +38,11 @@ Examples marked "kit" come from the empty starting game (skeleton) that ships wi
 
 The SDK enforces its 3-minute minimum itself, but do not lean on it: check your own pacing first, so the game never asks for an ad it will not get.
 
-**The kit's numbers** (`src/game/data/ads.ts`). These are starting points, not CrazyGames rules. Tune them for each game. The skeleton uses only the `midgame` rules. The two rewarded rows are the suggested starting values from the commented example in the same file:
+**The kit's numbers** (the recipe's `src/game/data/ads.ts`). These are starting points, not CrazyGames rules. Tune them for each game. The recipe uses only the `midgame` rules. The two rewarded rows are the suggested starting values from the commented example in the same file:
 
 | Placement                                                          | Values                                                                                                                                                                           |
 | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `midgame`, at the break (in the skeleton)                          | `minTotalRuns` 3: after at least 3 finished runs. `minSessionMs` 3 min: at least 3 minutes into the visit. `minIntervalMs` 3 min: at least 3 minutes after any ad (rewarded too) |
+| `midgame`, at the break (in the recipe)                            | `minTotalRuns` 3: after at least 3 finished runs. `minSessionMs` 3 min: at least 3 minutes into the visit. `minIntervalMs` 3 min: at least 3 minutes after any ad (rewarded too) |
 | Example: rewarded `doubleReward` ("double reward"), Results screen | `minTotalRuns` 2. `minIntervalMs` 3 min since the last such offer. `minValue` 10: only when the run earned at least 10                                                           |
 | Example: rewarded `extraLife` ("keep playing"), during a run       | `minTotalRuns` 2. `minIntervalMs` 5 min since the last such offer. `duringRun: true`: at most once per run, and that run's break then gets no midgame ad and no other offer      |
 
@@ -67,9 +67,9 @@ How to tune them:
 | A rewarded button must never stay clickable when it would have no effect                                           | [requirements/ads](https://docs.crazygames.com/requirements/ads/)                                                              |
 | With ads disabled, no rewarded buttons that do nothing                                                             | [requirements/technical](https://docs.crazygames.com/requirements/technical/)                                                  |
 
-**How to add a rewarded offer.** Follow the commented example in `src/game/data/ads.ts`:
+**How to add a rewarded offer.** Follow the commented example in the recipe's `src/game/data/ads.ts`:
 
-1. Name the offer in `RewardedKind` (it is `never` in the skeleton, because there are no offers) and give it rules in `AD_RULES.rewarded`. Mark an offer made during play with `duringRun: true`.
+1. Name the offer in `RewardedKind` (it is `never` in the recipe, because there are no offers) and give it rules in `AD_RULES.rewarded`. Mark an offer made during play with `duringRun: true`.
 2. In the scene, show the offer only if `ads.canOffer(kind, runs, value)` says yes. Call `ads.markOffered(kind)` when it shows, whatever the player then chooses.
 3. When the player taps the video button, `await ads.showRewarded()`. It is `true` only if the ad played to the end (`adFinished`). Grant the reward only then.
 
@@ -78,7 +78,7 @@ How to apply the rules. The examples use the two offers from the commented examp
 - **One ad moment per break.** A break gets at most one of: a "keep playing" offer, a midgame ad, or a bonus offer. An "extra life" offer during a run means no midgame ad and no "double reward" offer at that run's break. A midgame ad means no "double reward" offer on the Results screen that follows. `adPolicy.ts` enforces this, and `tests/ads.test.ts` checks it.
 - **"Keep playing" without an active gameplay screen.** The offer appears only at the moment the run would end, for example when the last life is lost. Pause play and send `gameplayStop()` before the offer shows. After a completed video the run continues: send `gameplayStart()` again.
 - **Equal buttons.** Put the rewarded button (with a video icon, `IconKey.video`) next to a no-video button ("Continue" or "No thanks") of the same size, font and colour. Give both buttons of a choice one shared style constant, so only the video mark differs. Keep it that way when you restyle.
-- **The keyboard picks the no-video option.** Space and Enter must choose "Continue", never the video. The skeleton's Results screen already maps Space and Enter to Continue.
+- **The keyboard picks the no-video option.** Space and Enter must choose "Continue", never the video. The recipe's Results screen already maps Space and Enter to Continue.
 - **On failure, say so briefly.** If a "double reward" video fails or is unfilled, show a short line such as "No video right now" and remove the button. If an "extra life" video fails, simply end the run. No reward either way.
 - **Decide the offer once.** Decide whether to offer the bonus when the Results screen opens, so a resize never changes what the player was offered.
 
@@ -99,7 +99,7 @@ The order of events:
 | 3    | `adFinished` or `adError`  | Resume the game loop. Unmute, unless the platform's `muteAudio` is on. Unblock input              |
 | 4    | Only after `adFinished`    | Grant the reward (rewarded ads only)                                                              |
 
-In the kit, `AdService` receives two hooks (wired in `main.ts`): `onBusy(busy)` turns engine input off and on, and `onPlaying(playing)` sets the audio's platform mute and calls `game.pause()` / `game.resume()`. After any ad, check that music and effects return and that taps work at once, especially on iOS.
+In the kit, `AdService` receives two hooks (wired in `bootGame()`, `src/engine/bootGame.ts`): `onBusy(busy)` turns engine input off and on, and `onPlaying(playing)` sets the audio's platform mute and calls `game.pause()` / `game.resume()`. After any ad, check that music and effects return and that taps work at once, especially on iOS.
 
 ## 5. Ad blockers
 
@@ -115,7 +115,7 @@ How to detect it:
 - An `adError` with the code `adblock`.
 - The SDK script itself may be blocked. Then there is no SDK at all, and the game runs like the demo build (see [04-sdk-integration.md](04-sdk-integration.md#9-the-defensive-wrapper)).
 
-What to show: a short line **in place of** the rewarded button, for example "Video unavailable: ad blocker on" (add it to `src/game/data/strings.ts`). Follow the same pacing as the offer (`AdService.offerBlocked()`), so the notice appears only where the button would have, and never nags. "Keep playing" offers are simply not shown. The skeleton has no rewarded button, so it shows no notice; its midgame ad is simply skipped.
+What to show: a short line **in place of** the rewarded button, for example "Video unavailable: ad blocker on" (add it to your game's `src/game/data/strings.ts`). Follow the same pacing as the offer (`AdService.offerBlocked()`), so the notice appears only where the button would have, and never nags. "Keep playing" offers are simply not shown. The recipe has no rewarded button, so it shows no notice; its midgame ad is simply skipped.
 
 ## 6. Error codes
 
@@ -174,7 +174,7 @@ export function canShowMidgame<K extends string>(
 }
 ```
 
-**`src/game/data/ads.ts`: the numbers.** Every threshold lives here. Change the numbers, not the code. To add an offer, add its name to `RewardedKind` and its rules to `AD_RULES.rewarded`; mark an offer made during play with `duringRun: true` (see the commented example in the file, and section 3).
+**Your game's `src/game/data/ads.ts` (from the recipe): the numbers.** Every threshold lives here. Change the numbers, not the code. To add an offer, add its name to `RewardedKind` and its rules to `AD_RULES.rewarded`; mark an offer made during play with `duringRun: true` (see the commented example in the file, and section 3).
 
 **`src/core/ads/AdService.ts`: the only door.** Scenes never call `PlatformService` ad methods directly. `AdService`:
 
@@ -186,7 +186,7 @@ export function canShowMidgame<K extends string>(
 - records the pacing after each ad and offer;
 - never throws: any error becomes "unavailable".
 
-**Dev-only relaxed pacing.** The kit's `AdService` has a `relaxedPacing` flag, switched from the debug menu ("Ad pacing: real/relaxed") and by the ad test scripts. It skips the time, run-count and value thresholds so every offer can be tried at once. The one-ad-moment-per-break rule still applies. Keep such a switch in your game: real pacing makes manual ad testing very slow.
+**Dev-only relaxed pacing.** The kit's `AdService` has a `relaxedPacing` flag, switched from the debug menu (`src/engine/debug/DebugMenu.ts`: "Ad pacing: real/relaxed") and by the ad test scripts. It skips the time, run-count and value thresholds so every offer can be tried at once. The one-ad-moment-per-break rule still applies. Keep such a switch in your game: real pacing makes manual ad testing very slow.
 
 ## 8. Simulate the economy with ads on
 
@@ -206,9 +206,9 @@ Reference: a Phaser 3 game built with this kit (December 2026). It was a progres
 
 **The rule to keep:** a "keep playing" reward that pushes players past their normal progress can compress a 2–4 hour game into about 20 minutes. Make such rewards **restore**, not **advance**: a second chance after a bad run that brings the player back to their usual result. A reward that pushes past the player's progression frontier pays back for hours and compresses the whole game. Simulate the economy with ads on.
 
-The `extraLife` example in `src/game/data/ads.ts` is meant to follow this rule: give back one life, once per run, and leave the rest of the run (its time limit, its rewards) unchanged.
+The `extraLife` example in the recipe's `src/game/data/ads.ts` is meant to follow this rule: give back one life, once per run, and leave the rest of the run (its time limit, its rewards) unchanged.
 
-In the kit: the skeleton has no economy, so there is no simulator and no balance script. Give your game's economy simulator (see [03-phases.md](03-phases.md), Phase 3) an ads mode that calls the same `adPolicy` functions (for example `npm run balance -- --ads`), and record the result in your balance report.
+In the kit: there is no game, so there is no economy, no simulator and no balance script. Give your game's economy simulator (see [03-phases.md](03-phases.md), Phase 3) an ads mode that calls the same `adPolicy` functions (for example `npm run balance -- --ads`), and record the result in your balance report.
 
 ## 9. Test checklist
 

@@ -4,7 +4,7 @@ How a game talks to the CrazyGames HTML5 SDK v3: loading, start-up, gameplay eve
 
 Every CrazyGames rule here was checked against docs.crazygames.com on 2026-12-13. The docs change. Before each submission, re-read the pages below. (In the kit repo, `npm run docs:check` reports which of them changed.)
 
-Examples marked "kit" come from the empty starting game (skeleton) that ships with the template: one round of play is a **run**, the scenes are `Home` → `Play` → `Results`, and the run → results moment is **the break**. Your game builds on them.
+Examples marked "kit" come from the kit's code and from the game recipe in [12-game-setup.md](12-game-setup.md) (the kit itself has no game): one round of play is a **run**, the scenes are `Home` → `Play` → `Results`, and the run → results moment is **the break**. Your game builds on them.
 
 ## Sources
 
@@ -73,12 +73,12 @@ Test flags for `local`: `?muteAudio=true` and `?disableChat=true` force those se
 - A player on another site would wait 7 s for nothing. So the public demo is a separate build with no SDK script (`npm run build`).
 - Treat `disabled` exactly like "no SDK": keep no reference to it, and never call it again.
 
-**Start-up order** (the kit's `src/main.ts`):
+**Start-up order** (`bootGame()` in `src/engine/bootGame.ts`, which your game's `src/main.ts` calls):
 
 1. Record the `game:boot` timing mark.
 2. `await platform.init()`. Do this before loading the save: the Data module only works after `init()`.
 3. `platform.loadingStart()`.
-4. Create the save store with `platform.createStore()` and load the save.
+4. Create the game's session: its `createSession` builds the save store with `platform.createStore()` and loads the save.
 5. Start the engine. The Boot scene builds what the first screen needs.
 6. `platform.loadingStop()`, as Boot hands over to Home.
 
@@ -97,20 +97,20 @@ Test flags for `local`: `?muteAudio=true` and `?disableChat=true` force those se
 - `gameplayStop()`: call it on every break: menu, level end, pause.
 - **Do not call either on focus or visibility changes.** The platform handles those itself.
 
-Exactly when, with the skeleton as the example:
+Exactly when, with the recipe's scenes ([12-game-setup.md](12-game-setup.md)) as the example:
 
-| Moment                                      | Call                                                      | Kit (skeleton)                                                                                  |
-| ------------------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| The player starts a run (or a level)        | `gameplayStart()`                                         | PLAY pressed, the Play scene starts                                                             |
-| A pause menu opens / closes                 | `gameplayStop()` / `gameplayStart()`                      | No pause menu. Add the calls if your game has one                                               |
-| A "keep playing" offer appears during play  | `gameplayStop()`. `gameplayStart()` again if play resumes | No such offer. See the `extraLife` example in `src/game/data/ads.ts` and [05-ads.md](05-ads.md) |
-| The run ends                                | `gameplayStop()`                                          | Finish pressed (or Space or Enter): before the break (any midgame ad) and the Results scene     |
-| Results, shop, menus, collections, settings | Nothing (play is already stopped)                         | Results, Home                                                                                   |
-| Tab hidden, window loses focus              | **Nothing**                                               | -                                                                                               |
+| Moment                                      | Call                                                      | Recipe (12-game-setup.md)                                                                                    |
+| ------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| The player starts a run (or a level)        | `gameplayStart()`                                         | PLAY pressed, the Play scene starts                                                                          |
+| A pause menu opens / closes                 | `gameplayStop()` / `gameplayStart()`                      | No pause menu. Add the calls if your game has one                                                            |
+| A "keep playing" offer appears during play  | `gameplayStop()`. `gameplayStart()` again if play resumes | No such offer. See the `extraLife` example in the recipe's `src/game/data/ads.ts` and [05-ads.md](05-ads.md) |
+| The run ends                                | `gameplayStop()`                                          | Finish pressed (or Space or Enter): before the break (any midgame ad) and the Results scene                  |
+| Results, shop, menus, collections, settings | Nothing (play is already stopped)                         | Results, Home                                                                                                |
+| Tab hidden, window loses focus              | **Nothing**                                               | -                                                                                                            |
 
-- **Send on change only.** Keep one "is play active" state and call the SDK only when it flips. The kit's Play scene uses its `playing` field: `endRun()` sends `gameplayStop()` only if `playing` was still true, so a second Finish press does nothing.
+- **Send on change only.** Keep one "is play active" state and call the SDK only when it flips. The recipe's Play scene uses its `playing` field: `endRun()` sends `gameplayStop()` only if `playing` was still true, so a second Finish press does nothing.
 - **It also defines your "initial download".** With the SDK, CrazyGames measures the initial download up to the first `gameplayStart` (source: https://docs.crazygames.com/requirements/technical/, verified 2026-12-13). Anything loaded after that does not count against the limit.
-- **Land in gameplay.** Full Launch asks that new users land directly in gameplay, with at most one click (source: https://docs.crazygames.com/requirements/gameplay/, verified 2026-12-13). The kit's Home screen has PLAY one tap away.
+- **Land in gameplay.** Full Launch asks that new users land directly in gameplay, with at most one click (source: https://docs.crazygames.com/requirements/gameplay/, verified 2026-12-13). The recipe's Home screen has PLAY one tap away.
 
 **Lesson: "First gameplay start: No (automatic)".** The automatic QA check in the Preview tool can show this (Developer Portal, seen 2026-12-13). Nothing is wrong: the checker has simply not seen a `gameplayStart` yet. Fix: press **Relaunch** in the Preview tool, then actually start playing (press PLAY) within the first minute.
 
@@ -121,7 +121,7 @@ Exactly when, with the skeleton as the example:
 - Keep it for rare, big moments: a handful per whole game, not per session.
 - Good moments: the first time the player reaches a new world, beats the final boss, or finds the rarest kind of item. In a collection game, "only the first find of each top-tier item" came to about 7 calls in a whole game.
 - Not on every level, and not on every rare item.
-- The skeleton does not call it. Call `platform.happyTime()` for your game's few rare, big moments (beating the final level, finishing a collection). Not every new best score or level.
+- The recipe does not call it. Call `platform.happyTime()` for your game's few rare, big moments (beating the final level, finishing a collection). Not every new best score or level.
 
 ## 6. Progress reporting
 
@@ -133,7 +133,7 @@ The pattern:
 - Clamp it to 0–100 and round it down.
 - It only moves forward. Report it at load and whenever it grows, never twice with the same value.
 
-In the kit: the skeleton has no progress to report. `main.ts` has a commented example: subscribe to the session and call `platform.reportProgress(…)` with your game's share of completion. `CrazyGamesPlatform.reportProgress()` clamps and rounds down.
+In the kit: `CrazyGamesPlatform.reportProgress()` clamps and rounds down. The recipe has no progress to report. When your game has some, subscribe to the session in the `onCreate` callback of `bootGame()` (in your `src/main.ts`) and call `platform.reportProgress(…)` with your game's share of completion.
 
 ## 7. Mute: `settings.muteAudio`
 
@@ -153,7 +153,7 @@ effective mute = platform muteAudio OR an ad is playing OR the in-game toggle is
 - Read the setting once after `init()`, then follow the listener live, both ways.
 - On the submission form, tick "SDK mute support" (Developer Portal, seen 2026-12-13).
 
-In the kit: `platform.muted` and `platform.onMutedChange()` carry the platform mute. `main.ts` passes it (or "an ad is playing") to `audio.setPlatformMuted()`. `AudioService` (`src/engine/audio/`) applies it on a separate input that the toggles cannot override.
+In the kit: `platform.muted` and `platform.onMutedChange()` carry the platform mute. `bootGame()` passes it (or "an ad is playing") to `audio.setPlatformMuted()`. `AudioService` (`src/engine/audio/`) applies it on a separate input that the toggles cannot override.
 
 ## 8. The Data module (saves)
 
@@ -246,6 +246,7 @@ Unity, Godot, Construct and GameMaker use CrazyGames' own engine SDKs, not this 
 | `src/core/platform/build.ts`              | Reads `__GAME_PLATFORM__` and `__GAME_ADS__` and creates the right platform                                                                             |
 | `src/core/save/`                          | `SaveService` over any `KeyValueStore` (the Data module is one)                                                                                         |
 | `src/core/ads/AdService.ts`               | The only door to ads: see [05-ads.md](05-ads.md)                                                                                                        |
+| `src/engine/bootGame.ts`                  | The start-up wiring every game calls from its `src/main.ts`: init order, loading start, platform mute, pause and mute during ads, save on hide          |
 | `vite.config.ts`                          | Build targets, the two constants, and the SDK script tag                                                                                                |
 | `tests/`                                  | The platform against a scriptable fake SDK: missing script, init failure and timeout, `disabled`, error codes, watchdog, mute, Data module and fallback |
 
@@ -257,9 +258,11 @@ Unity, Godot, Construct and GameMaker use CrazyGames' own engine SDKs, not this 
 | `npm run build:basic` | `dist-basic/` | `CrazyGamesPlatform` | Yes        | No  | Data module (falls back to localStorage) | CrazyGames Basic Launch    |
 | `npm run build:full`  | `dist-full/`  | `CrazyGamesPlatform` | Yes        | Yes | Data module (falls back to localStorage) | CrazyGames Full Launch     |
 
-`npm run dev`, `dev:basic` and `dev:full` run the same three targets on the dev server. `preview`, `preview:basic` and `preview:full` serve the built folders.
+`npm run dev`, `dev:basic` and `dev:full` run the same three targets on the dev server. `preview`, `preview:basic` and `preview:full` serve the built folders. Run them in a game's repository: the kit itself has no game to build or show.
 
 ### Test with the real SDK in its localhost test mode
+
+Do this in your game's repository (the steps use the recipe's PLAY and Finish buttons).
 
 1. Run `npm run dev:full` and open http://localhost:5173/. On localhost the SDK runs in its `local` environment:
    - every call is logged to the console (`HTML5 SDK …`);
@@ -308,10 +311,10 @@ Then open the printed Network address with `?useLocalSdk=true` on the phone. If 
 | `<script src=".../crazygames-sdk-v3.js">`              | In `<head>`, before the game code. Basic and full builds only            | `vite.config.ts`                                                              |
 | `SDK.init()`                                           | First, before any other call and before loading the save. With a timeout | `CrazyGamesPlatform.init()`                                                   |
 | `SDK.environment`                                      | Right after `init()`. Use the SDK only for `crazygames` and `local`      | `CrazyGamesPlatform.init()`                                                   |
-| `game.loadingStart()`                                  | Right after `init()`                                                     | `platform.loadingStart()`, at start-up                                        |
-| `game.loadingStop()`                                   | The first interactive screen is ready                                    | `platform.loadingStop()`, when Boot hands over to Home                        |
-| `game.gameplayStart()`                                 | Play starts or resumes. Never on focus or visibility                     | `platform.gameplayStart()`, from the Play scene                               |
-| `game.gameplayStop()`                                  | Every break: run end, pause, offer, menu                                 | `platform.gameplayStop()`, from the Play scene                                |
+| `game.loadingStart()`                                  | Right after `init()`                                                     | `platform.loadingStart()`, in `bootGame()`                                    |
+| `game.loadingStop()`                                   | The first interactive screen is ready                                    | `platform.loadingStop()`, when the recipe's Boot hands over to Home           |
+| `game.gameplayStart()`                                 | Play starts or resumes. Never on focus or visibility                     | `platform.gameplayStart()`, from the recipe's Play scene                      |
+| `game.gameplayStop()`                                  | Every break: run end, pause, offer, menu                                 | `platform.gameplayStop()`, from the recipe's Play scene                       |
 | `game.happytime()`                                     | Rare big moments only                                                    | `platform.happyTime()`                                                        |
 | `game.reportGameCompletedPercentage(n)`                | At load, and whenever overall progress grows                             | `platform.reportProgress(n)`                                                  |
 | `game.settings.muteAudio`, `addSettingsChangeListener` | Read after `init()`, then follow live                                    | `platform.muted`, `platform.onMutedChange()`, `src/engine/audio/AudioService` |

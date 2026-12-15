@@ -1,7 +1,7 @@
 {
   "name": "crazygames-starter",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Starter kit for CrazyGames HTML5 games: platform SDK wrapper, saves, ad pacing, responsive layout, QA and store-asset tools, a playbook and a Claude Code skill.",
   "type": "module",
   "engines": {

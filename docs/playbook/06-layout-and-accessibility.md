@@ -92,7 +92,7 @@ Two compatibility traps (the kit's `ResponsiveScaler` handles both):
 
 ## 6. Touch, selection and the long-press magnifier
 
-The touch CSS from the kit's `index.html`. Keep it when you change the page:
+The touch CSS from the game's `index.html` in [12-game-setup.md](12-game-setup.md). Keep it when you change the page:
 
 ```css
 html,
@@ -135,16 +135,16 @@ Also:
 
 ## 7. Accessibility basics
 
-| Item             | Kit target                                                                                       | How the kit meets it                                                                                                                                                                 |
-| ---------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Tap targets      | **At least 44 CSS px** on every screen (a common WCAG/platform guideline, not a CrazyGames rule) | Buttons of 58 DU or more (`MIN_TAP_TARGET_CSS_PX` in `theme.ts`). A unit test checks 58 DU ≥ 44 CSS px on 360 px phones                                                              |
-| Body text        | At least 16 CSS px on every CrazyGames iframe size listed in section 1                           | Body text is 20 DU. A unit test checks every listed size                                                                                                                             |
-| Smallest text    | **No smaller than about 12 CSS px**, even on a 360 px phone                                      | Secondary text is 16 DU or more. A unit test checks 16 DU ≥ 12 CSS px on 360 px phones                                                                                               |
-| Contrast         | Light text on dark backgrounds, with an outline                                                  | Near-white text (`#fffaf0`) with a dark navy outline (`#0b1630`): `UI_COLORS` in `theme.ts`. Game colours chosen for their background                                                |
-| Not colour alone | Important states also differ in shape                                                            | Your game's job: the skeleton has no game items. For example, spiky hazards and round coins; item tiers can add detail per tier (a ring, studs, a double ring, rays, rays and stars) |
-| Little reading   | Icons and numbers first. All strings in one file                                                 | All strings in `src/game/data/strings.ts`, ready for translation. Your game adds wordless hints, for example a `← →` hint on the first run that goes once the player steers          |
-| Sound control    | Separate music and sound toggles, plus a key                                                     | Two buttons on Home, and **M** toggles both. The platform mute overrides them                                                                                                        |
-| Keyboard         | Keys by physical position (`KeyboardEvent.code`), never Escape                                   | Space or Enter presses the main button on every screen. No Escape. Your game adds its own keys (for example the arrow keys and A/D)                                                  |
+| Item             | Kit target                                                                                       | How the kit meets it                                                                                                                                                                         |
+| ---------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tap targets      | **At least 44 CSS px** on every screen (a common WCAG/platform guideline, not a CrazyGames rule) | Buttons of 58 DU or more (`MIN_TAP_TARGET_CSS_PX` in `theme.ts`). A unit test checks 58 DU ≥ 44 CSS px on 360 px phones                                                                      |
+| Body text        | At least 16 CSS px on every CrazyGames iframe size listed in section 1                           | Body text is 20 DU. A unit test checks every listed size                                                                                                                                     |
+| Smallest text    | **No smaller than about 12 CSS px**, even on a 360 px phone                                      | Secondary text is 16 DU or more. A unit test checks 16 DU ≥ 12 CSS px on 360 px phones                                                                                                       |
+| Contrast         | Light text on dark backgrounds, with an outline                                                  | Near-white text (`#fffaf0`) with a dark navy outline (`#0b1630`): `UI_COLORS` in `theme.ts`. Game colours chosen for their background                                                        |
+| Not colour alone | Important states also differ in shape                                                            | Your game's job: the recipe has no game items. For example, spiky hazards and round coins; item tiers can add detail per tier (a ring, studs, a double ring, rays, rays and stars)           |
+| Little reading   | Icons and numbers first. All strings in one file                                                 | The recipe keeps all strings in `src/game/data/strings.ts`, ready for translation. Your game adds wordless hints, for example a `← →` hint on the first run that goes once the player steers |
+| Sound control    | Separate music and sound toggles, plus a key                                                     | Two buttons on the recipe's Home screen, and **M** toggles both (`bootGame()`). The platform mute overrides them                                                                             |
+| Keyboard         | Keys by physical position (`KeyboardEvent.code`), never Escape                                   | In the recipe, Space or Enter presses the main button on every screen. No Escape. Your game adds its own keys (for example the arrow keys and A/D)                                           |
 
 Check contrast with any contrast checker on a screenshot. Check sizes with the unit tests and the matrix script (section 9).
 
@@ -178,7 +178,7 @@ const panelHeight = buttonY + 36 + 24;
 - [ ] Body text is at least 16 CSS px at every listed CrazyGames iframe size.
 - [ ] On 360 px phones, the smallest text is at least 12 CSS px and tap targets are at least 44 CSS px.
 
-**`tools/qa/matrix.mjs`** (needs `npm run dev`; see [08-qa.md](08-qa.md#3-qa-scripts)):
+**`tools/qa/matrix.mjs`** (needs `npm run dev` in a game made from the kit; see [08-qa.md](08-qa.md#3-qa-scripts)):
 
 - [ ] **iframes:** the game inside an `<iframe>`, as CrazyGames embeds games, at 17 sizes. The canvas must fill the frame, PLAY must be inside it, and there must be no errors. Check by hand that keyboard input works inside the frame after one click.
 

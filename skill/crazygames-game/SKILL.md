@@ -8,7 +8,7 @@ description: Make, ship and maintain HTML5 web games for CrazyGames with the use
 The user keeps a general-purpose kit for making **any** HTML5 game for CrazyGames (any genre; the code is Phaser 3 by default, the playbook also covers other engines). Every new game starts from it:
 
 - **Playbook:** `reference/playbook/` (copied from the kit at install time). Chapters 00–11, `lessons-learned.md`, `deprecated.md`, `CHANGELOG.md`, `sources.json`. Every CrazyGames rule there cites its docs page and a verified date.
-- **Starter template repo:** Vite + TypeScript + Phaser 3 with an engine-free core (platform/SDK wrapper, saves, ad pacing, viewport), QA scripts, store tools and an empty starting game (title, PLAY, empty play screen, results). Its location: `reference/kit.json` (`localPath`, `repository`).
+- **Starter template repo:** Vite + TypeScript + Phaser 3 with an engine-free core (platform/SDK wrapper, saves, ad pacing, viewport), QA scripts and store tools. It contains no game; a new game's code comes from playbook chapter 12. Its location: `reference/kit.json` (`localPath`, `repository`).
 - **Templates for each game:** `reference/templates/` (design, store listing, submission checklist, QA report, playtest guide, preview video).
 
 Pick the mode that matches the request, then follow it. Read the playbook chapter before acting on its topic; do not rely on memory for CrazyGames rules.
@@ -58,21 +58,18 @@ Pick the mode that matches the request, then follow it. Read the playbook chapte
    - re-read the CrazyGames requirements pages listed in `sources.json`, and record what changed;
    - write `docs/design.md` from the template;
    - put every balance number in data files.
-5. **Build the game inside the empty starting game.** The template's `src/game/` already does the platform plumbing correctly:
-   - Home: title, PLAY, sound toggles;
-   - Play: an empty fixed-step `step(dt)`, a Finish button, `gameplayStart`/`gameplayStop`, the midgame ad at the break;
-   - Results;
-   - a version-1 save of `runs` and `settings`.
+5. **Create the game's code from [12-game-setup.md](reference/playbook/12-game-setup.md).** The kit itself contains no game. The chapter gives tested files to copy:
+   - `index.html`;
+   - `src/main.ts`, which calls `bootGame()` (the whole CrazyGames wiring);
+   - `src/game/`: the session, a save schema v1 with migrations, the ad rules, the strings, and the scenes `Boot` → `Home` → `Play` → `Results`;
+   - a `CoverScene` (extends `CoverSceneBase`).
 
-   Add your game to it:
-   - the rules in `PlayScene.step` or an engine-free sim class in `src/game/sim/`;
+   Then turn it into the user's game:
+   - the rules in `PlayScene.step` or an engine-free sim in `src/game/sim/`;
    - the numbers in `src/game/data/`;
-   - new save fields in `src/game/save/schema.ts`;
-   - your art (generated in code at boot);
-   - rewarded offers from the commented example in `src/game/data/ads.ts`;
-   - a test in `tests/` for every rule.
+   - a test for every rule in `tests/`.
 
-   Keep `src/core/`, `src/engine/`, the `main.ts` wiring and the tools. Keep the scene names `Home` / `Play` / `Results` and the button labels, or update the QA and store scripts that click them.
+   Keep the scene names and button labels (PLAY, Finish, Continue) or update `tools/qa` and `tools/store/videos.mjs`. Then run `npm run check`, `npm run dev` and `node tools/qa/smoke.mjs`, and commit.
 
 6. **Continue with Phases 2–8** from [03-phases.md](reference/playbook/03-phases.md). For each phase, use:
 

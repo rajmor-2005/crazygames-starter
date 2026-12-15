@@ -48,13 +48,13 @@ The Developer Portal's "Before you submit" list also asks that the game loads an
 
 The kit records start-up milestones with the standard User Timing API, in **every** build (`src/core/perf.ts`). They cost nothing measurable and record no personal data.
 
-| Mark                  | Recorded when                                         |
-| --------------------- | ----------------------------------------------------- |
-| `game:boot`           | `main()` starts: the bundle has downloaded and parsed |
-| `game:textures-start` | Texture generation starts                             |
-| `game:textures-ready` | Texture generation is done                            |
-| `game:first-frame`    | The home screen has been drawn once                   |
-| `game:first-play`     | The first play frame has been drawn once              |
+| Mark                  | Recorded when                                             |
+| --------------------- | --------------------------------------------------------- |
+| `game:boot`           | `bootGame()` starts: the bundle has downloaded and parsed |
+| `game:textures-start` | Texture generation starts                                 |
+| `game:textures-ready` | Texture generation is done                                |
+| `game:first-frame`    | The home screen has been drawn once                       |
+| `game:first-play`     | The first play frame has been drawn once                  |
 
 - Each mark is recorded **once** (`markOnce`), and never throws in old browsers or odd embeds.
 - Read them in the console: `performance.getEntriesByName('game:first-frame')[0].startTime` (ms since navigation started).
@@ -87,7 +87,7 @@ The cheapest byte is the one you never send.
 - **Procedural audio.** Synthesise effects and music with the Web Audio API. No audio files.
 - **System fonts.** No font download.
 
-The kit's empty starting game: **2 files, about 1.2 MB raw and 320 KB gzipped**, almost all of it Phaser itself. Reference: a full game with all its art and audio drawn in code came to 1.29 MB (356 KB gzipped), and a page load transferred 358 KB. Content made in code adds very little. The CrazyGames builds also load the SDK script from CrazyGames' CDN (about 107 KB), which is not part of the upload.
+A new game made from the recipe in [12-game-setup.md](12-game-setup.md), before any content: **2 files, about 1.2 MB raw and 320 KB gzipped**, almost all of it Phaser itself. Reference: a full game with all its art and audio drawn in code came to 1.29 MB (356 KB gzipped), and a page load transferred 358 KB. Content made in code adds very little. The CrazyGames builds also load the SDK script from CrazyGames' CDN (about 107 KB), which is not part of the upload.
 
 A custom Phaser build without unused systems (physics, tilemaps) could roughly halve the bundle and save about a second on slow 4G. Neither build above needed it; keep it as a later option.
 
@@ -97,7 +97,7 @@ If you ever add files: they must be CC0 or your own, recorded in `CREDITS.md`.
 
 Everything done before the home screen delays the first frame. Everything done on the first tap delays the response to PLAY.
 
-**Lazy textures.** Build only what the first screen needs at boot. The skeleton's few textures (the UI icons) are built in the Boot scene; that stops being cheap once a game has many.
+**Lazy textures.** Build only what the first screen needs at boot. The recipe's Boot scene builds only the UI icons; that stops being cheap once a game has many textures.
 
 - Build the rest in the background, in short slices (for example 6 ms), once the start screen is up.
 - Every scene that shows them first calls an "ensure" function (for example `ensureItemTextures()`), which finishes the job if the player was faster than the background work.
@@ -109,7 +109,7 @@ Everything done before the home screen delays the first frame. Everything done o
 - Call only `resume()` inside the user gesture (`pointerdown`, `touchend`, `keydown`). iOS requires that an interrupted context is resumed inside a gesture; `visibilitychange` alone is not enough (source: https://docs.crazygames.com/requirements/technical/, verified 2026-12-13).
 - Suspend it while the tab is hidden.
 
-In the kit: `AudioService` in `src/engine/audio/`. `prepare()` creates the context in idle time (`main.ts` calls it after the first frame) and `unlock()` resumes it from every gesture.
+In the kit: `AudioService` in `src/engine/audio/`. `prepare()` creates the context in idle time (`bootGame()` calls it after the first frame) and `unlock()` resumes it from every gesture.
 
 **No huge textures when play starts.** See the TileSprite trap below.
 
@@ -193,7 +193,7 @@ advance(frameSeconds: number, onStep: (dt: number) => void): number {
 }
 ```
 
-- The kit's Play scene uses a step of 1/60 s. Fast-moving physics may need 1/120 s (the reference game used it).
+- The recipe's Play scene uses a step of 1/60 s. Fast-moving physics may need 1/120 s (the reference game used it).
 - The **0.25 s cap** stops a burst of hundreds of steps after a long pause. Reference: in a real tab switch of 5.6 s, the run advanced only 0.83 simulated seconds: effectively paused, with no fast-forward on return.
 - The small epsilon stops floating-point drift from dropping steps.
 - Render with the returned factor for smooth motion between steps.
@@ -225,7 +225,7 @@ npm run build:basic && npm run size
 
 - Reports every build folder it finds (`dist/`, `dist-basic/`, `dist-full/`): each file, raw and gzipped, and the totals.
 - **Fails** if a build is over 5 MB or over 1500 files.
-- The Pages workflow (`.github/workflows/deploy-pages.yml`) runs it on every push to `main`.
+- In a game repository, the Pages workflow (`.github/workflows/deploy-pages.yml`) runs it on every push to `main`.
 - `npm run package` also validates each CrazyGames zip: `index.html` at the root, relative paths only, no external scripts except the CrazyGames SDK, no source maps or dev-server leftovers, and the file-count and size limits.
 
 ## 11. Reference results
@@ -234,7 +234,7 @@ The reference game was measured on 2026-12-13, on Windows 11 with integrated AMD
 
 | Game                                                           | Build (raw / gzip / files) | First frame, local and 10 Mbps | First play, 10 Mbps, input at once | Slow 4G + CPU 4×  | Input → play frame | FPS, CPU 4× (99th pct frame) | 60-run memory |
 | -------------------------------------------------------------- | -------------------------- | ------------------------------ | ---------------------------------- | ----------------- | ------------------ | ---------------------------- | ------------- |
-| The kit's starting build (December 2026)                       | about 1.2 MB / 325 KB / 2  | about 0.9–1.6 s                | -                                  | First frame 4.5 s | -                  | -                            | -             |
+| A new game from the recipe, before content (December 2026)     | about 1.2 MB / 325 KB / 2  | about 0.9–1.6 s                | -                                  | First frame 4.5 s | -                  | -                            | -             |
 | Reference: a Phaser 3 game built with this kit (December 2026) | 1.29 MB / 356 KB / 2       | 0.73 s (10 Mbps)               | 0.88 s                             | First play 4.5 s  | 77 ms (desktop)    | ~60 (17 ms)                  | Flat          |
 
 Copy these rows into your game's QA report and add your own row under them.

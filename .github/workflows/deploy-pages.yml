@@ -1,4 +1,5 @@
-# Builds the public demo and deploys it to GitHub Pages on every push to main.
+# Builds a game's public demo and deploys it to GitHub Pages on every push to main.
+# (In the kit repository itself it does nothing: the kit has no game.)
 #
 # The demo is the SDK-free build (`npm run build`, local platform): outside CrazyGames the
 # CrazyGames SDK runs in its "disabled" mode, where init waits 7 s and every call throws
@@ -25,6 +26,8 @@ concurrency:
 
 jobs:
   build:
+    # The kit itself has no game to show: this runs only in a game made from the kit.
+    if: github.repository != 'rajmor-2005/crazygames-starter'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

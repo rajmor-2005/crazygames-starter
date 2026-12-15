@@ -57,9 +57,9 @@ Players leave before 1 minute of play.
   - More in [07-performance.md](07-performance.md).
 - **The cover and the video.** They set the player's expectations. If they promise something the first minute doesn't show, visitors leave. Show the real main action and the real art ([09-store-assets.md](09-store-assets.md)).
 - **The first screen.** One obvious action: PLAY. No popups for a brand-new player. For Full Launch, new users must land directly in gameplay, with at most one click (source: [requirements/gameplay](https://docs.crazygames.com/requirements/gameplay/), verified 2026-12-13).
-  - In the kit: the Home scene in `src/game/scenes/`.
+  - In your game: the Home scene from the recipe in [12-game-setup.md](12-game-setup.md) (`src/game/scenes/HomeScene.ts`).
 - **The first minute of play.** Give a first reward or visible progress within the first minute or two. Show the controls without words, for example an animated hand or arrow keys that fade once used. Make the second round feel better than the first: a higher score, a new unlock, an upgrade, the next level.
-  - In the kit: put your first-round numbers in a data file in `src/game/data/` (for example `balance.ts`), not in the scenes.
+  - In your game: put your first-round numbers in a data file in `src/game/data/` (for example `balance.ts`), not in the scenes.
 - **Mobile.** If mobile converts worse than desktop, check the phone layouts and the touch controls on a real phone.
 
 ### Play time is low (well under 10 minutes)
@@ -67,7 +67,7 @@ Players leave before 1 minute of play.
 The loop stops being interesting.
 
 - **Pacing.** Keep all balance numbers in data files in `src/game/data/` (for example `balance.ts`), not in the scenes. Change the numbers there, then check them with a simulation.
-  - In the kit: no simulator, because the skeleton has no economy. `src/core/random.ts` (seeded RNG) and `src/core/clock.ts` help you write one (see [03-phases.md](03-phases.md), Phase 3).
+  - In the kit: no simulator, because the kit has no game and no economy. `src/core/random.ts` (seeded RNG) and `src/core/clock.ts` help you write one (see [03-phases.md](03-phases.md), Phase 3).
   - For your game, build a simulator of its loop that prints a timeline: the first reward, each new area or level, the ending. Write its output to your balance report, and compare it with the suggested targets above.
 - **First fun.** The first 1–3 minutes decide whether a session becomes 10 minutes. If players stop after one round, make the first reward bigger or bring it sooner.
 - **Short goals.** Always show 1–3 active goals with rewards ("score 50", "clear level 5", "buy 3 upgrades"). New goals appear as old ones complete. Point them at the next unlock.
@@ -84,7 +84,7 @@ Players don't come back. Pick the hooks that fit your game type (table above).
 - **Goals and unfinished business.** End a typical first session with a goal, a level set or a collection almost complete. The simulation shows where a 15-minute player stops, so you can aim the goals there.
 - **A welcome-back panel.** Credit the rewards first, then show one panel with everything earned. A brand-new player sees no popup.
 - **Reliable saves.** Lost progress kills retention. Save after every round and every purchase. On CrazyGames, save through the Data module.
-- In the kit: put the numbers in a data file in `src/game/data/`. Test a day passing with the skippable clock (`src/core/clock.ts`) and the debug menu (`src/debug/DebugMenu.ts`). Unit-test the time rules in `tests/`.
+- In your game: put the numbers in a data file in `src/game/data/`. Test a day passing with the skippable clock (`src/core/clock.ts`) and the debug menu (`src/engine/debug/DebugMenu.ts`). Unit-test the time rules in `tests/`.
 
 ### CTR is low
 
@@ -100,8 +100,8 @@ The game code isn't involved. Change the cover.
 1. **Change one thing.** Keep a note of what changed and when, so you can match it to the metrics.
 2. **Balance changes:** re-run the simulation and check the pacing targets still hold.
 3. **Save format changes:**
-   - Bump the save version in `src/game/save/schema.ts`.
-   - Add a migration step in `src/game/save/migrations.ts`. The comment there shows how to add the first one (v1 → v2), and `tests/save.test.ts` shows the pattern.
+   - Bump the save version in your game's `src/game/save/schema.ts` (from the recipe in [12-game-setup.md](12-game-setup.md)).
+   - Add a migration step in `src/game/save/migrations.ts`. The recipe's comment there shows how to add the first one (v1 → v2), and `tests/save.test.ts` shows the pattern.
    - Add a test that loads an old save and checks the result.
    - Never change `GAME_ID` in `src/config.ts`: the save keys use it.
 4. **Run the checks:** `npm run check` (typecheck, lint, formatting, unit tests) and `npm run size`.
@@ -117,5 +117,5 @@ The game code isn't involved. Change the cover.
 - **Prestige** (incremental and idle games): reset progress for a permanent bonus once the ending is reached. This extends play long after the ending. It needs its own balance pass in the simulation.
 - **Daily challenges:** one special round or puzzle per day with a modifier (more hazards, a hidden rare item, a fixed seed so everyone plays the same one). For leaderboards, check the current SDK docs ([sdk/intro](https://docs.crazygames.com/sdk/intro/)).
 - **Cosmetics** earned by completing collections or challenges: a reason to finish that never touches the economy.
-- **More rewarded options** (Full Launch only). Follow the ad rules ([requirements/ads](https://docs.crazygames.com/requirements/ads/), verified 2026-12-13) and the kit's pacing rules in `src/core/ads/adPolicy.ts` and `src/game/data/ads.ts` (its commented example shows how to add a rewarded offer). A "keep playing" reward that pushes players past their normal progress can compress a 2–4 hour game into about 20 minutes. Make such rewards restore, not advance, and simulate the economy with ads on ([05-ads.md](05-ads.md)).
-- **Translations.** English is required. Other languages are optional, use the SDK `locale` and fall back to English (source: [requirements/gameplay](https://docs.crazygames.com/requirements/gameplay/), verified 2026-12-13). All strings are already in `src/game/data/strings.ts`.
+- **More rewarded options** (Full Launch only). Follow the ad rules ([requirements/ads](https://docs.crazygames.com/requirements/ads/), verified 2026-12-13) and the kit's pacing rules in `src/core/ads/adPolicy.ts` and your game's `src/game/data/ads.ts` (the recipe's commented example shows how to add a rewarded offer). A "keep playing" reward that pushes players past their normal progress can compress a 2–4 hour game into about 20 minutes. Make such rewards restore, not advance, and simulate the economy with ads on ([05-ads.md](05-ads.md)).
+- **Translations.** English is required. Other languages are optional, use the SDK `locale` and fall back to English (source: [requirements/gameplay](https://docs.crazygames.com/requirements/gameplay/), verified 2026-12-13). The recipe already keeps all strings in `src/game/data/strings.ts`.

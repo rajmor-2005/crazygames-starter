@@ -10,21 +10,21 @@ Each phase has:
 - **In the kit**: the files and scripts that help.
 - **Common pitfalls**: what went wrong before, so you can avoid it.
 
-**Words.** A "run" is one round of play (a round, level or match in your game). The words come from the empty starting game (skeleton) that ships with the template: scenes `Home` → `Play` → `Results`, and "the break" (Play → Results). Your game adds its own.
+**Words.** A "run" is one round of play (a round, level or match in your game). The words come from the game recipe in [12-game-setup.md](12-game-setup.md) (the kit itself has no game): scenes `Home` → `Play` → `Results`, and "the break" (Play → Results). Your game adds its own.
 
 ## Overview
 
-| Phase                            | Goal                                          | Checkpoint                                                                 |
-| -------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------- |
-| Before 1                         | Know the rules                                | A rules summary for this game; conflicts with your plan listed             |
-| 1. Setup and design              | A running project and a one-page design       | `init-game` done; the canvas rescales; tests run                           |
-| 2. Core loop                     | The whole loop playable, ugly is fine         | 10 runs in a row, use the progression, reload: nothing lost                |
-| 3. Balance simulation            | Pacing proven by numbers                      | Timeline table meets the pacing targets (or the reason to skip is written) |
-| 4. Content and retention         | All content and the reasons to come back      | Full first session on a fresh save; time-based rewards testable            |
-| 5. Juice, art, audio, onboarding | It feels good and needs no text               | Played on desktop and a phone                                              |
-| 6. CrazyGames integration        | SDK, saves, mute and ads that pass review     | Basic and Full builds work in the SDK test mode                            |
-| 7. Performance and QA            | Measured, fixed and tested                    | All tests green, size under budget, QA report                              |
-| 8. Deployment and launch package | Demo, zips, store assets, listing, checklists | Demo link, zips, covers, videos, manual steps list                         |
+| Phase                            | Goal                                          | Checkpoint                                                                      |
+| -------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------- |
+| Before 1                         | Know the rules                                | A rules summary for this game; conflicts with your plan listed                  |
+| 1. Setup and design              | A running project and a one-page design       | `init-game` and the 12-game-setup.md files done; the canvas rescales; tests run |
+| 2. Core loop                     | The whole loop playable, ugly is fine         | 10 runs in a row, use the progression, reload: nothing lost                     |
+| 3. Balance simulation            | Pacing proven by numbers                      | Timeline table meets the pacing targets (or the reason to skip is written)      |
+| 4. Content and retention         | All content and the reasons to come back      | Full first session on a fresh save; time-based rewards testable                 |
+| 5. Juice, art, audio, onboarding | It feels good and needs no text               | Played on desktop and a phone                                                   |
+| 6. CrazyGames integration        | SDK, saves, mute and ads that pass review     | Basic and Full builds work in the SDK test mode                                 |
+| 7. Performance and QA            | Measured, fixed and tested                    | All tests green, size under budget, QA report                                   |
+| 8. Deployment and launch package | Demo, zips, store assets, listing, checklists | Demo link, zips, covers, videos, manual steps list                              |
 
 ## The end of every phase
 
@@ -93,8 +93,9 @@ Reference for the incremental row: a game built with this kit (December 2026), s
   2. Clone the new repository.
   3. `npm ci`.
   4. `npm run init-game -- "Title"` (sets `GAME_TITLE`, `GAME_ID`, the package name; copies the doc templates into `docs/`; removes the kit-only parts).
-  5. `npm run dev`: the skeleton runs with your title.
-  6. Build your game in `src/game/` step by step in the next phases. Keep the game running after each step.
+  5. Create the game files from [12-game-setup.md](12-game-setup.md): `index.html`, `src/main.ts` (it calls `bootGame()`) and `src/game/`. This is the first coding step.
+  6. `npm run check`, then `npm run dev`: the Home screen shows your title, and PLAY → Finish → Continue works.
+  7. Build your game in `src/game/` step by step in the next phases. Keep the game running after each step.
 - The colours (`BACKGROUND_COLOR` in `src/config.ts`) and the favicon (`index.html`).
 - The engine decision ([02-engine-choice.md](02-engine-choice.md)).
 - A one-page design doc, `docs/design.md`:
@@ -110,9 +111,10 @@ Reference for the incremental row: a game built with this kit (December 2026), s
 **In the kit.**
 
 - `tools/init-game.mjs` (`npm run init-game`). It removes itself from the game repository after it runs.
+- [12-game-setup.md](12-game-setup.md): the game's first files, tested and ready to copy.
 - `src/config.ts`: title, id, colours, `VIEWPORT_OPTIONS`.
 - `docs/design.md` and the other documents that `init-game` copies from `docs/game/`.
-- `src/game/data/`: where numbers and text go. `strings.ts` holds all player text and `ads.ts` the ad pacing. Add your own data files next to them (for example `balance.ts`).
+- The recipe's `src/game/data/`: where numbers and text go. `strings.ts` holds all player text and `ads.ts` the ad pacing. Add your own data files next to them (for example `balance.ts`).
 - `npm run check`, ESLint, Prettier, Vitest, `.github/dependabot.yml` (weekly npm and Actions updates).
 
 **Common pitfalls.**
@@ -126,6 +128,7 @@ Reference for the incremental row: a game built with this kit (December 2026), s
 
 **Deliverables.**
 
+- Start from the game files you created in Phase 1 from [12-game-setup.md](12-game-setup.md). Turn the empty `Play` scene into your core loop; keep the scene names and the PLAY, Finish and Continue buttons, or update `tools/qa/` and `tools/store/videos.mjs` to match.
 - The core loop with its fail or end conditions, and its rewards.
 - Every progression system working (upgrades, unlocks or levels), if the game has one.
 - Automatic save after every run and every purchase or unlock, in a versioned format.
@@ -138,8 +141,8 @@ Reference for the incremental row: a game built with this kit (December 2026), s
 
 - `src/core/fixedStep.ts` (`FixedStepRunner`) and `src/core/random.ts` (seeded RNG, so runs can be replayed).
 - `src/core/save/`: `SaveService` (`KeyValueSaveService` with a codec, a backup slot and a corrupt copy), `LocalSave` (localStorage, or memory if storage is blocked), `migrations.ts` (`runMigrations`).
-- `src/game/save/schema.ts`, `src/game/session.ts`: the skeleton's save schema (version 1: `runs` and `settings`) and session (rules applied, then saved). Add your game's fields and rules here.
-- `src/game/scenes/`: Boot → Home → Play → Results. `PlayScene` already runs a fixed-step loop: put your rules in its `step(dt)` method, or in an engine-free class that `step(dt)` calls.
+- The recipe's `src/game/save/schema.ts` and `src/game/session.ts` ([12-game-setup.md](12-game-setup.md)): the save schema (version 1: `runs` and `settings`) and the session (rules applied, then saved). Add your game's fields and rules here. `bootGame()` also saves the session when the page is hidden or closed.
+- The recipe's scenes: Boot → Home → Play → Results. Its `PlayScene` already runs a fixed-step loop: put your rules in its `step(dt)` method, or in an engine-free class that `step(dt)` calls.
 
 **Common pitfalls.**
 
@@ -174,7 +177,7 @@ If it has none (for example a pure score-attack game with fixed rules), use this
 **In the kit.**
 
 - `src/core/random.ts` (seeded RNG) and `src/core/clock.ts` (a clock the simulator and debug menu can skip).
-- The skeleton has no rules to simulate, and the kit has no `balance` script. Put your run rules in engine-free code (for example `src/game/sim/`), so the simulator can call them, and add a `balance` script for your game.
+- The kit has no game, so it has no rules to simulate and no `balance` script. Put your run rules in engine-free code (for example `src/game/sim/`), so the simulator can call them, and add a `balance` script for your game.
 
 **Common pitfalls.**
 
@@ -205,9 +208,9 @@ If it has none (for example a pure score-attack game with fixed rules), use this
 
 **In the kit.**
 
-- `src/debug/DebugMenu.ts`, `src/debug/devFlags.ts`: dev builds only.
+- `src/engine/debug/DebugMenu.ts` (skip time, relaxed ad pacing, and your game's own cheats through the `debugActions` option of `bootGame()`) and `src/engine/debug/devFlags.ts`: dev builds only.
 - `src/core/clock.ts`: a skippable clock for testing offline time and day changes.
-- `src/game/save/migrations.ts`: `MIGRATIONS` is empty, with a comment that shows how to add the first one (v1 → v2). `runMigrations` in `src/core/save/migrations.ts`. `tests/save.test.ts` shows the pattern with inline migrations.
+- The recipe's `src/game/save/migrations.ts`: `MIGRATIONS` is empty, with a comment that shows how to add the first one (v1 → v2). `runMigrations` in `src/core/save/migrations.ts`. `tests/save.test.ts` shows the pattern with inline migrations.
 - `?timescale=3` for faster play while testing.
 
 **Common pitfalls.**
@@ -264,7 +267,8 @@ If it has none (for example a pure score-attack game with fixed rules), use this
 
 - `src/core/platform/`: `PlatformService`, `LocalPlatform`, `CrazyGamesPlatform`, `crazyGamesSdk.ts` (SDK v3 types), `build.ts`.
 - `src/core/ads/`: `AdService` (the only door to ads) and `adPolicy.ts` (pure pacing rules).
-- `src/game/data/ads.ts`: the pacing numbers. They are starting points; tune them per game. The skeleton has one ad moment, a midgame ad at the break:
+- `bootGame()` (`src/engine/bootGame.ts`): blocks input during an ad request, and pauses and mutes the game while an ad plays.
+- The recipe's `src/game/data/ads.ts`: the pacing numbers. They are starting points; tune them per game. The recipe has one ad moment, a midgame ad at the break:
   - `midgame`: not before 3 runs (`minTotalRuns`) and 3 min of session (`minSessionMs`), then at least 3 min apart (`minIntervalMs`).
 - How to add a rewarded offer: a commented example in the same file, with suggested starting values:
   - `doubleReward` (results screen): after 2 runs, at least 3 min apart, only when the run earned at least 10 (`minValue`);
@@ -299,7 +303,7 @@ If it has none (for example a pure score-attack game with fixed rules), use this
 - `npm run size` (`tools/check-size.ts`, 5 MB budget).
 - Timing marks in `src/core/perf.ts`: `game:boot`, `game:textures-start`, `game:textures-ready`, `game:first-frame`, `game:first-play`.
 - `tools/qa/`: `startup.mjs`, `browsers.mjs`, `matrix.mjs` (Playwright with Edge or Chrome).
-- Dev hooks: `window.__dev = { game, session, clock, audio, ads, platform, scaler }`, and `?timescale=3`.
+- Dev hooks, set up by `bootGame()` in dev builds: `window.__dev = { game, session, clock, audio, ads, platform, scaler }`, and `?timescale=3`.
 
 **Common pitfalls.**
 
@@ -328,10 +332,10 @@ If it has none (for example a pure score-attack game with fixed rules), use this
 
 **In the kit.**
 
-- `.github/workflows/deploy-pages.yml`: check, build, size check, deploy.
+- `.github/workflows/deploy-pages.yml`: check, build, size check, deploy. It runs in a game repository, not in the kit.
 - `tools/package.ts`: validated zips (index.html at the root, relative paths, no external scripts except the SDK, no source maps, no dev-server leftovers, at most 1500 files, 5 MB budget).
-- `src/debug/CoverScene.ts` with `?cover=1` and `&zones=1`; `tools/store/assets.mjs` for covers and screenshots.
-- `?demo=1` (attract mode: the skeleton presses its own buttons; make your game play itself too) and `tools/store/videos.mjs` for frame-stepped MP4 videos.
+- `CoverSceneBase` (`src/engine/CoverSceneBase.ts`) and `src/core/coverLayout.ts`; your game's `CoverScene` (from [12-game-setup.md](12-game-setup.md)) with `?cover=1` and `&zones=1`; `tools/store/assets.mjs` for covers and screenshots.
+- `?demo=1` (attract mode: the recipe's screens press their own buttons; make your game play itself too) and `tools/store/videos.mjs` for frame-stepped MP4 videos.
 
 **Common pitfalls.**
 

@@ -4,6 +4,22 @@ Changes to the playbook, the kit code and the Claude skill. Newest first. Each e
 
 When you change the kit: bump `version` in `package.json` (minor for new rules or features, patch for fixes), add an entry here, run `npm run check`, then `npm run skill:install` so the skill uses the new version.
 
+## 1.3.0 (2026-12-15)
+
+**The kit contains no game.** It is the knowledge and the reusable code for making CrazyGames games.
+
+- **Removed from the kit:**
+  - the empty starting game: `src/game/`, `src/main.ts`, `index.html`, `src/debug/`;
+  - the placeholder covers and screenshots;
+  - the demo website. `deploy-pages.yml` now runs only in game repositories.
+- **New reusable code:**
+  - `src/engine/bootGame.ts`: the whole CrazyGames start-up wiring in one call (SDK first, resolution, audio unlock and mute, ad pause and mute, save on hide, dev hooks, debug menu, cover).
+  - `src/engine/CoverSceneBase.ts`: the title is placed outside the label zone, and the game draws the rest.
+  - `src/core/coverLayout.ts`: label zones, cover sizes and the title area, unit-tested.
+  - `src/engine/debug/`: a generic debug menu that takes the game's own actions, and the URL flags.
+- **New chapter `12-game-setup.md`:** the tested code a new game starts with (`index.html`, a `main.ts` that calls `bootGame()`, a session, a save schema, ad rules, the scenes, a cover scene). It was verified in a game made from the kit with `npm run check`, `smoke.mjs`, every `ads-fake.mjs` scenario and the cover render.
+- **Updated:** `init-game`, `AGENTS.md`, the skill, the README and the playbook for the new flow: template, `init-game`, then chapter 12, then the phases.
+
 ## 1.2.0 (2026-12-15)
 
 The template no longer contains a sample game.

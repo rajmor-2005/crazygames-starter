@@ -4,11 +4,12 @@ This file tells any AI agent (Claude, Codex, Cursor, Copilot, Gemini and others)
 
 ## 1. What this repository is
 
-- **The CrazyGames Game Kit** (when `package.json` has `"name": "crazygames-starter"`) is a template: the user's starting point for **every** CrazyGames game, in any genre. It contains:
-  - a playbook;
-  - a reusable codebase (CrazyGames SDK wrapper, saves, ad pacing, responsive layout);
-  - an **empty starting game**: a title, PLAY, an empty play screen and a results screen;
-  - QA and store tools.
+- **The CrazyGames Game Kit** (when `package.json` has `"name": "crazygames-starter"`) is the user's knowledge and tooling repository for making **every** CrazyGames game, in any genre. **It contains no game, and none must be added to it.** It contains:
+  - the playbook;
+  - these agent instructions;
+  - reusable CrazyGames code: an SDK wrapper, saves, ad pacing, responsive layout and `bootGame()`;
+  - QA and store tools;
+  - a template repository setup for new games.
 
   Keep the kit **general**: no wording, numbers or assumptions that belong to one game or genre.
 
@@ -31,6 +32,7 @@ This file tells any AI agent (Claude, Codex, Cursor, Copilot, Gemini and others)
 | After launch: reading metrics, what to fix                                  | `docs/playbook/11-post-launch.md`               |
 | Known pitfalls and their fixes (check before each phase)                    | `docs/playbook/lessons-learned.md`              |
 | Another engine (Phaser 4, Pixi, Three, Unity, Godot…)                       | `docs/playbook/02-engine-choice.md`             |
+| **The code a new game starts with** (page, start-up, screens), tested       | `docs/playbook/12-game-setup.md`                |
 | Templates for a game's own documents                                        | `docs/game/` (copied to `docs/` by `init-game`) |
 
 ## 3. Start a new game (the exact steps)
@@ -42,14 +44,21 @@ This file tells any AI agent (Claude, Codex, Cursor, Copilot, Gemini and others)
 
    This sets the title and id, copies the doc templates into `docs/`, writes the game's README, CHANGELOG, `AGENTS.md` and `CLAUDE.md`, and removes the kit-only parts. It refuses to run inside the kit itself.
 
-3. Run `npm run check`, then `npm run dev`, and commit.
-4. Phase 1 (`03-phases.md`):
+3. Create the game's files from `docs/playbook/12-game-setup.md`. It gives the tested `index.html`, the `src/main.ts` that calls `bootGame()`, and `src/game/`:
+   - the session;
+   - the save schema;
+   - the ad rules;
+   - the scenes `Boot` → `Home` → `Play` → `Results`;
+   - a cover scene.
+4. Run `npm run check`, then `npm run dev`, then `node tools/qa/smoke.mjs`, and commit.
+5. Phase 1 (`03-phases.md`):
    - re-read the requirements;
    - fill in `docs/design.md`;
    - pick `BACKGROUND_COLOR` in `src/config.ts` and a favicon in `index.html`.
-5. Build the game **inside the empty starting game**, phase by phase:
+
+   Then build the game phase by phase:
    - **Home:** keep PLAY one tap away.
-   - **Play:** put the game in `step(dt)`, or in an engine-free sim class.
+   - **Play:** put the rules in `step(dt)`, or in an engine-free sim class.
    - **Results.**
 
 ## 4. Hard rules (never break these)
@@ -78,21 +87,22 @@ This file tells any AI agent (Claude, Codex, Cursor, Copilot, Gemini and others)
 
 ## 5. Code map
 
-| Path                 | What it is                                                                                                                                                                                                                           |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/config.ts`      | `GAME_TITLE`, `GAME_ID`, colours, viewport options                                                                                                                                                                                   |
-| `src/main.ts`        | Startup wiring: platform, saves, ads, audio, mute, visibility, dev hooks (`window.__dev`)                                                                                                                                            |
-| `src/core/platform/` | `PlatformService` and its two implementations: `LocalPlatform` (demo build) and `CrazyGamesPlatform` (the SDK v3 wrapper, which falls back to local play when the script is blocked, `init` fails or the SDK is `disabled` off-site) |
-| `src/core/save/`     | `KeyValueSaveService` (backup slot, corrupt copy), `runMigrations`, `localStorage` or memory                                                                                                                                         |
-| `src/core/ads/`      | `AdService` (the only door to ads) and `adPolicy.ts` (pure pacing rules)                                                                                                                                                             |
-| `src/core/*.ts`      | Viewport (design units), `FixedStepRunner`, seeded RNG, timing marks (`game:*`), skippable clock                                                                                                                                     |
-| `src/engine/`        | Phaser 3 glue: `ResponsiveScaler`, `ResponsiveScene`, `Button`, `IconButton`, text, toast, procedural audio                                                                                                                          |
-| `src/game/`          | **The game.** Scenes `Boot` → `Home` → `Play` → `Results`, the session, save schema, data (strings, ad rules with a commented rewarded example)                                                                                      |
-| `src/debug/`         | Dev-only: debug menu (skip time, relaxed ad pacing, reset save), URL flags (`?timescale=`, `?cover=1`, `&zones=1`, `?demo=1`), cover scene                                                                                           |
-| `tests/`             | Vitest unit tests (platform with a fake SDK, ads, saves, viewport, fixed step, session)                                                                                                                                              |
-| `tools/`             | `package.ts` (validated zips), `check-size.ts`, `qa/` (Playwright, Edge/Chrome), `store/` (covers, screenshots, videos, contact sheet)                                                                                               |
+| Path                                              | What it is                                                                                                                                                                                                                    |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/config.ts`                                   | `GAME_TITLE`, `GAME_ID`, colours, viewport options (placeholders in the kit)                                                                                                                                                  |
+| `src/core/platform/`                              | `PlatformService` and its implementations: `LocalPlatform` (demo build) and `CrazyGamesPlatform` (the SDK v3 wrapper; it falls back to local play when the script is blocked, `init` fails or the SDK is `disabled` off-site) |
+| `src/core/save/`                                  | `KeyValueSaveService` (backup slot, corrupt copy), `runMigrations`, `localStorage` or memory                                                                                                                                  |
+| `src/core/ads/`                                   | `AdService` (the only door to ads) and `adPolicy.ts` (pure pacing rules)                                                                                                                                                      |
+| `src/core/*.ts`                                   | Viewport (design units), `FixedStepRunner`, seeded RNG, timing marks (`game:*`), skippable clock, `coverLayout.ts` (label zones, cover sizes, title area)                                                                     |
+| `src/engine/bootGame.ts`                          | **The whole start-up wiring in one call:** SDK first, the canvas at device resolution, audio unlock and mute, ad pause and mute, save on hide, `window.__dev` hooks, the debug menu, `?cover=1`                               |
+| `src/engine/`                                     | Also `ResponsiveScaler`, `ResponsiveScene`, `Button`, `IconButton`, text, toast, procedural audio, `CoverSceneBase`, `debug/` (debug menu, URL flags `?timescale=`, `?cover=1`, `&zones=1`, `?demo=1`)                        |
+| `tests/`                                          | Vitest unit tests: platform with a fake SDK, ads, saves, viewport, fixed step, cover layout                                                                                                                                   |
+| `tools/`                                          | `init-game.mjs`, `package.ts` (validated zips), `check-size.ts`, `check-sources.mjs`, `install-skill.mjs`, `qa/` (Playwright, Edge/Chrome), `store/` (covers, screenshots, videos). `qa/` and `store/` run against a game.    |
+| A game's `index.html`, `src/main.ts`, `src/game/` | Not in the kit: created per game from `docs/playbook/12-game-setup.md`                                                                                                                                                        |
 
 ## 6. Commands
+
+In the kit itself, only `check`, `docs:check`, `skill:install` and `init-game` apply. Everything else runs in a game made from the kit.
 
 | Command                                                            | Use                                                                                                     |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
