@@ -32,7 +32,7 @@
     "init-game": "node tools/init-game.mjs"
   },
   "dependencies": {
-    "phaser": "^3.90.0"
+    "phaser": "^4.3.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
