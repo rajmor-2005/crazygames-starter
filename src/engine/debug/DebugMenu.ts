@@ -1,14 +1,15 @@
 /**
- * Development-only debug menu (a DOM overlay, never in production builds: it is loaded with a
- * dynamic import behind `import.meta.env.DEV`). Toggle it with the DEV button or the ` key.
- * Add your game's own cheats here (add currency, unlock levels…). Skipping time is how you test
- * offline earnings, daily bonuses and streaks without waiting a day.
+ * Development-only debug menu (a DOM overlay, never in production builds: `bootGame` loads it
+ * with a dynamic import behind `import.meta.env.DEV`). Toggle it with the DEV button or the `
+ * key. Built-in: skip time (test offline earnings, daily bonuses and streaks without waiting a
+ * day) and relaxed ad pacing. Each game adds its own cheats through `debugActions`.
  */
-import { clock } from '../core/clock';
-import type { PlatformService } from '../core/platform/PlatformService';
-import type { GameSession } from '../game/session';
+import { clock } from '../../core/clock';
+import type { PlatformService } from '../../core/platform/PlatformService';
 
 const HOUR = 3_600_000;
+
+export type DebugAction = readonly [label: string, run: () => void];
 
 function button(label: string, onClick: () => void): HTMLButtonElement {
   const el = document.createElement('button');
@@ -28,9 +29,11 @@ export interface DebugServices {
   /** The parts of the AdService the menu uses. */
   readonly ads: { relaxedPacing: boolean; readonly enabled: boolean };
   readonly platform: PlatformService;
+  /** The game's own cheats, for example ['+1000 coins', () => session.debugAddCoins(1000)]. */
+  readonly actions?: readonly DebugAction[];
 }
 
-export function installDebugMenu(session: GameSession, { ads, platform }: DebugServices): void {
+export function installDebugMenu({ ads, platform, actions = [] }: DebugServices): void {
   const toggle = button('DEV', () => {
     panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
     render();
@@ -46,29 +49,30 @@ export function installDebugMenu(session: GameSession, { ads, platform }: DebugS
   const status = document.createElement('div');
   status.style.cssText = 'margin:2px 3px 6px';
 
-  const skip = (ms: number) => () => {
-    clock.advance(ms);
-    render();
-  };
-  const actions: [string, () => void][] = [
-    ['Skip 1 h', skip(HOUR)],
-    ['Skip 1 day', skip(24 * HOUR)],
+  const all: DebugAction[] = [
+    [
+      'Skip 1 h',
+      () => {
+        clock.advance(HOUR);
+      },
+    ],
+    [
+      'Skip 1 day',
+      () => {
+        clock.advance(24 * HOUR);
+      },
+    ],
     [
       'Ad pacing: real/relaxed',
       () => {
         ads.relaxedPacing = !ads.relaxedPacing;
       },
     ],
-    [
-      'Reset save',
-      () => {
-        if (window.confirm('Delete all progress?')) session.debugReset();
-      },
-    ],
+    ...actions,
   ];
   panel.append(
     status,
-    ...actions.map(([label, run]) =>
+    ...all.map(([label, run]) =>
       button(label, () => {
         run();
         render();
@@ -81,7 +85,7 @@ export function installDebugMenu(session: GameSession, { ads, platform }: DebugS
     const adState = ads.enabled
       ? `ads ${platform.adsAvailable ? 'ready' : 'unavailable'}${platform.adBlocked ? ' (blocked)' : ''}, ${ads.relaxedPacing ? 'relaxed' : 'real'} pacing`
       : 'no ads in this build';
-    status.textContent = `clock +${offsetH} h · runs ${String(session.data.runs)} · ${platform.id}/${platform.environment} · ${adState}`;
+    status.textContent = `clock +${offsetH} h · ${platform.id}/${platform.environment} · ${adState}`;
   }
 
   window.addEventListener('keydown', (e) => {

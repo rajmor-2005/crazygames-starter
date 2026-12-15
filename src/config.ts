@@ -1,5 +1,6 @@
 /**
- * Global constants: the first file to change for a new game. Keep this module free of
+ * A game's global constants (`npm run init-game` sets the title and id). Values here are
+ * placeholders until a game is created from the kit. Keep this module free of
  * `import.meta.env` and Phaser so it can also be imported by `vite.config.ts` and Node tools.
  */
 
@@ -7,13 +8,13 @@
  * Player-facing title: the HTML `<title>`, the cover and the home screen.
  * Before submitting, search CrazyGames to make sure the name is not already taken.
  */
-export const GAME_TITLE = 'CrazyGames Starter';
+export const GAME_TITLE = 'My Game';
 
 /**
  * Stable machine id: save keys (`<id>:save`) and release zip names. Never change it after
  * launch, or every player loses their progress.
  */
-export const GAME_ID = 'crazygames-starter';
+export const GAME_ID = 'my-game';
 
 /** Page and canvas clear colour (keep in step with index.html). */
 export const BACKGROUND_COLOR = '#14213d';

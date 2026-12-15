@@ -1,8 +1,34 @@
 import { describe, expect, it } from 'vitest';
 import { runMigrations, SaveFormatError } from '../src/core/save/migrations';
 import { KeyValueSaveService, MemoryStore, saveKeys } from '../src/core/save/SaveService';
-import { MIGRATIONS, parseSave, SAVE_CODEC } from '../src/game/save/migrations';
-import { createNewSave, SAVE_VERSION } from '../src/game/save/schema';
+import { asRecord, readBoolean, readNumber, type Migration } from '../src/core/save/migrations';
+import type { SaveCodec } from '../src/core/save/SaveService';
+
+/** A small save format for these tests, built the way a game builds its own. */
+const SAVE_VERSION = 2;
+interface TestSave {
+  version: number;
+  runs: number;
+  settings: { music: boolean };
+}
+const createNewSave = (_now: number): TestSave => ({
+  version: SAVE_VERSION,
+  runs: 0,
+  settings: { music: true },
+});
+/** v1 had no settings. */
+const MIGRATIONS: Readonly<Record<number, Migration>> = {
+  1: (raw) => ({ ...raw, settings: { music: true } }),
+};
+function parseSave(raw: unknown, _now: number): TestSave {
+  const data = runMigrations(raw, SAVE_VERSION, MIGRATIONS);
+  return {
+    version: SAVE_VERSION,
+    runs: Math.floor(readNumber(data.runs, 0)),
+    settings: { music: readBoolean(asRecord(data.settings).music, true) },
+  };
+}
+const SAVE_CODEC: SaveCodec<TestSave> = { parse: parseSave, create: createNewSave };
 
 const NOW = 1_800_000_000_000;
 const KEYS = saveKeys('test');
@@ -69,20 +95,12 @@ describe('KeyValueSaveService', () => {
 });
 
 describe('save migrations', () => {
-  it('loads a current-version save', () => {
-    const data = parseSave({ version: 1, runs: 4, createdAt: NOW - 1000 }, NOW);
-    expect(data.version).toBe(SAVE_VERSION);
-    expect(data.runs).toBe(4);
-    expect(data.settings).toEqual({ music: true, sound: true });
+  it('upgrades an old save to the current version', () => {
+    const data = parseSave({ version: 1, runs: 4 }, NOW);
+    expect(data).toEqual({ version: 2, runs: 4, settings: { music: true } });
   });
 
-  it('has a migration for every older version', () => {
-    for (let v = 1; v < SAVE_VERSION; v++) {
-      expect(MIGRATIONS[v], `v${String(v)}`).toBeTypeOf('function');
-    }
-  });
-
-  it('runs migrations in order (the pattern to follow when the save shape changes)', () => {
+  it('runs migrations in order', () => {
     const migrations = {
       1: (raw: Readonly<Record<string, unknown>>) => ({ ...raw, coins: 0 }),
       2: (raw: Readonly<Record<string, unknown>>) => ({ ...raw, coins: Number(raw.coins) + 5 }),
@@ -95,10 +113,9 @@ describe('save migrations', () => {
   });
 
   it('sanitises hostile or broken values', () => {
-    const data = parseSave({ version: 1, runs: -5, settings: { music: 0 }, createdAt: 'x' }, NOW);
+    const data = parseSave({ version: 2, runs: -5, settings: { music: 0 } }, NOW);
     expect(data.runs).toBe(0);
     expect(data.settings.music).toBe(true);
-    expect(data.createdAt).toBe(NOW);
   });
 
   it('rejects data that is not a save', () => {
