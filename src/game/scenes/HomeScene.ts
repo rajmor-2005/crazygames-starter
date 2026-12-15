@@ -212,6 +212,9 @@ export class HomeScene extends ResponsiveScene {
       return;
     }
     audio.play('success');
+    // A rare, big moment (the SDK asks for `happytime` to be used sparingly): the basket is
+    // fully upgraded. It can happen only once per game. Replace with your game's milestones.
+    if (session.nextUpgradeCost === null) getEngineContext(this).platform.happyTime();
     // Pop from a known state, so quick repeated buys never leave the button enlarged.
     this.tweens.killTweensOf(this.upgradeButton);
     this.upgradePulse = null;

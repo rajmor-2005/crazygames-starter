@@ -6,7 +6,7 @@ import { ResponsiveScene } from '../../engine/ResponsiveScene';
 import { Button } from '../../engine/ui/Button';
 import { IconKey } from '../../engine/ui/icons';
 import { addText } from '../../engine/ui/text';
-import { UI_COLORS, UI_FILLS } from '../../engine/ui/theme';
+import { UI_COLORS } from '../../engine/ui/theme';
 import { showToast } from '../../engine/ui/toast';
 import { STRINGS } from '../data/strings';
 import { getGameContext } from '../context';
@@ -15,8 +15,11 @@ import { TextureKey } from '../textures';
 import { drawBackdrop } from './backdrop';
 import { SceneKey } from './keys';
 
-/** A new best this much higher than the old one is a "big moment" worth `happytime`. */
-const HAPPY_TIME_MIN_GAIN = 10;
+/**
+ * The rewarded button and the button that skips it must look the same: same size, font and
+ * colour (CrazyGames ad requirements). Only the video mark differs.
+ */
+const CHOICE_BUTTON = { width: 300, height: 92, fontSize: 36 } as const;
 
 /**
  * The results of a run: the score and coins count up, a new best is celebrated, and — in the
@@ -46,7 +49,7 @@ export class ResultsScene extends ResponsiveScene {
   }
 
   create(): void {
-    const { audio, platform } = getEngineContext(this);
+    const { audio } = getEngineContext(this);
     const { session, ads } = getGameContext(this);
     const vp = getEngineContext(this).scaler.viewport;
     const report = this.report;
@@ -94,17 +97,11 @@ export class ResultsScene extends ResponsiveScene {
       },
     });
 
-    // Only a big jump is a "happy time": the SDK asks for it to be used sparingly.
-    const gain = report.score - report.previousBest;
-    if (report.newBest && report.previousBest > 0 && gain >= HAPPY_TIME_MIN_GAIN) {
-      platform.happyTime();
-    }
-
     this.continueButton = new Button(
       this,
       0,
       0,
-      { width: 300, height: 92, label: STRINGS.continue, fontSize: 40 },
+      { ...CHOICE_BUTTON, label: STRINGS.continue },
       vp,
       () => {
         this.leave();
@@ -116,15 +113,7 @@ export class ResultsScene extends ResponsiveScene {
         this,
         0,
         0,
-        {
-          width: 300,
-          height: 92,
-          label: STRINGS.doubleCoins,
-          icon: IconKey.video,
-          fontSize: 36,
-          fill: UI_FILLS.buttonAlt,
-          shade: UI_FILLS.buttonAltDark,
-        },
+        { ...CHOICE_BUTTON, label: STRINGS.doubleCoins, icon: IconKey.video },
         vp,
         () => {
           void this.watchForDouble();
@@ -163,11 +152,12 @@ export class ResultsScene extends ResponsiveScene {
     const H = vp.height;
     const cx = W / 2;
     drawBackdrop(this.backdrop, W, H);
-    this.heading.setPosition(cx, H * 0.16);
-    this.scoreText.setPosition(cx, H * 0.32);
-    this.bestBadge?.setPosition(cx, H * 0.32 + 76);
+    // Rows are stacked with fixed gaps (not screen fractions), so they never overlap.
+    this.heading.setPosition(cx, H * 0.14);
+    this.scoreText.setPosition(cx, H * 0.3);
+    this.bestBadge?.setPosition(cx, this.badgeY);
     this.placeCoins();
-    const y = H * 0.72;
+    const y = Math.max(H * 0.72, this.coinsY + 100);
     if (this.doubleButton) {
       // Two equal choices side by side (stacked on narrow screens).
       if (W >= 680) {
@@ -183,11 +173,20 @@ export class ResultsScene extends ResponsiveScene {
     this.notice?.setPosition(cx, y + 76);
   }
 
+  /** Row of the NEW BEST badge (reserved even when there is none, so nothing jumps). */
+  private get badgeY(): number {
+    return this.viewport.height * 0.3 + 72;
+  }
+
+  private get coinsY(): number {
+    return this.badgeY + 58;
+  }
+
   private placeCoins(): void {
     const vp = this.viewport;
     const total = 44 + 12 + this.coinsText.width;
     const left = vp.width / 2 - total / 2;
-    const y = vp.height * 0.5;
+    const y = this.coinsY;
     this.coinIcon.setPosition(left + 22, y);
     this.coinsText.setPosition(left + 56, y);
   }
@@ -216,7 +215,7 @@ export class ResultsScene extends ResponsiveScene {
     this.bestBadge = addText(
       this,
       vp.width / 2,
-      vp.height * 0.32 + 76,
+      this.badgeY,
       STRINGS.newBest,
       { size: 34, strokeThickness: 6 },
       vp,

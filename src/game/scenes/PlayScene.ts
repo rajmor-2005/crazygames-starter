@@ -20,6 +20,12 @@ import { SceneKey } from './keys';
 
 const STEP = 1 / 60;
 
+/**
+ * The rewarded "+1 life" and "No thanks" must look the same: same size, font and colour
+ * (CrazyGames ad requirements). Only the video mark differs.
+ */
+const OFFER_BUTTON = { width: 340, height: 80, fontSize: 32 } as const;
+
 type Phase = 'playing' | 'offer' | 'ending';
 
 /**
@@ -294,7 +300,7 @@ export class PlayScene extends ResponsiveScene {
       this,
       0,
       -10,
-      { width: 340, height: 84, label: STRINGS.extraLife, icon: IconKey.video, fontSize: 34 },
+      { ...OFFER_BUTTON, label: STRINGS.extraLife, icon: IconKey.video },
       vp,
       () => {
         void this.watchForExtraLife();
@@ -304,14 +310,7 @@ export class PlayScene extends ResponsiveScene {
       this,
       0,
       90,
-      {
-        width: 340,
-        height: 70,
-        label: STRINGS.noThanks,
-        fontSize: 28,
-        fill: UI_FILLS.disabled,
-        shade: UI_FILLS.panelBorder,
-      },
+      { ...OFFER_BUTTON, label: STRINGS.noThanks },
       vp,
       () => {
         this.closeOffer();
