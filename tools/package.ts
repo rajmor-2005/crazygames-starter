@@ -1,8 +1,8 @@
 /**
  * Packages the CrazyGames builds for upload: `npm run package` builds both and writes
  *
- *   release/relic-driller-basic.zip   (Basic Launch: SDK, no ads)
- *   release/relic-driller-full.zip    (Full Launch: SDK and ads)
+ *   release/<GAME_ID>-basic.zip   (Basic Launch: SDK, no ads)
+ *   release/<GAME_ID>-full.zip    (Full Launch: SDK and ads)
  *
  * Each zip has index.html at its root and only relative paths. Before zipping, every build is
  * checked against the CrazyGames technical requirements (docs/crazygames-requirements.md):

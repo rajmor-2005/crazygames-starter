@@ -13,6 +13,6 @@ How to add an entry (part of the "Update the kit" procedure, [00-overview.md](00
 | ---------- | --------------- | ----------- | ------ | ---------- |
 | _none yet_ |                 |             |        |            |
 
-## Changes found before the kit existed
+## Assumptions the docs corrected
 
-Relic Driller's first brief (written from memory) disagreed with the docs in several places, and the docs won. They are listed in [01-requirements.md](01-requirements.md) (the section on where the docs overrode the first brief). They are a good reminder of why every rule here cites a page and a date.
+A brief written from memory disagreed with the docs in several places, and the docs won. They are listed in [01-requirements.md, section 18, "Common assumptions the docs correct"](01-requirements.md#18-common-assumptions-the-docs-correct). They are a good reminder of why every rule here cites a page and a date.

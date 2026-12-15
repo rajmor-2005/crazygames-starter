@@ -31,4 +31,4 @@ The scripts find buttons by their **label** (`clickButton(page, 'Home', 'PLAY')`
 
 **Measurement noise.** CPU-throttled runs multiply any background load on the machine. Repeat a run that looks out of line before drawing conclusions.
 
-**Headless frame-rate caps.** A headless browser can be capped below 60 fps by the machine itself (power saving, on battery). On 2026-12-15 an empty page measured 27 fps and the game 30 fps on the same laptop that gave Relic Driller 60 fps earlier. Before you blame the game, sample `about:blank` with the same browser (`sampleFrames` in `lib.mjs`), or plug the laptop in.
+**Headless frame-rate caps.** A headless browser can be capped below 60 fps by the machine itself (power saving, on battery). On 2026-12-15 an empty page measured 27 fps and the game 30 fps on a laptop that measured 60 fps for a similar game on mains power. Before you blame the game, sample `about:blank` with the same browser (`sampleFrames` in `lib.mjs`), or plug the laptop in.

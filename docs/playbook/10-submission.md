@@ -1,37 +1,39 @@
 # 10. Submission: the Developer Portal, step by step
 
-This chapter is the manual part: accounts, forms and uploads in the CrazyGames Developer Portal. Only you can do it. It follows the real Relic Driller submission for Basic Launch on 2026-12-13.
+This chapter is the manual part: accounts, forms and uploads in the CrazyGames Developer Portal. Only you can do it. It follows a real Basic Launch submission made with this kit on 2026-12-13.
 
-Track your progress in [docs/game/submission-checklist.md](../game/submission-checklist.md).
+Track your progress in your game's `docs/submission-checklist.md`.
+
+**Your game's docs.** Paths such as `docs/store-listing.md` are your game's copies of the templates in [docs/game/](../game/). `npm run init-game` makes them.
 
 **Sources.** Some facts come from the docs and carry a docs link. Others come from the Developer Portal forms themselves, as seen on 2026-12-13; the portal is not part of the public docs. Portal forms change, so trust the live form over this chapter when they differ.
 
 ## 1. What you need before you start
 
-| Item                                  | Where                                                    | How                                                                                      |
-| ------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Basic build                           | `dist-basic/` and `release/<GAME_ID>-basic.zip`          | `npm run package` (runs `check`, builds both CrazyGames builds, validates and zips them) |
-| Full build (later, only when invited) | `dist-full/` and `release/<GAME_ID>-full.zip`            | The same command                                                                         |
-| Three covers                          | `store-assets/cover-*.png`                               | [09-store-assets.md](09-store-assets.md)                                                 |
-| Two preview videos                    | `store-assets/preview-*.mp4`                             | [09-store-assets.md](09-store-assets.md)                                                 |
-| Listing text                          | [docs/game/store-listing.md](../game/store-listing.md)   | [09-store-assets.md](09-store-assets.md#9-listing-text)                                  |
-| A playtest by someone else            | [docs/game/playtest-guide.md](../game/playtest-guide.md) | Section 2 below                                                                          |
-| A QA report                           | [docs/game/qa-report.md](../game/qa-report.md)           | The scripts in `tools/qa/`; see [08-qa.md](08-qa.md)                                     |
+| Item                                  | Where                                           | How                                                                                      |
+| ------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Basic build                           | `dist-basic/` and `release/<GAME_ID>-basic.zip` | `npm run package` (runs `check`, builds both CrazyGames builds, validates and zips them) |
+| Full build (later, only when invited) | `dist-full/` and `release/<GAME_ID>-full.zip`   | The same command                                                                         |
+| Three covers                          | `store-assets/cover-*.png`                      | [09-store-assets.md](09-store-assets.md)                                                 |
+| Two preview videos                    | `store-assets/preview-*.mp4`                    | [09-store-assets.md](09-store-assets.md)                                                 |
+| Listing text                          | `docs/store-listing.md`                         | [09-store-assets.md](09-store-assets.md#9-listing-text)                                  |
+| A playtest by someone else            | `docs/playtest-guide.md`                        | Section 2 below                                                                          |
+| A QA report                           | `docs/qa-report.md`                             | The scripts in `tools/qa/`; see [08-qa.md](08-qa.md)                                     |
 
 ## 2. The "Before you submit" checks
 
 Before you submit, the portal shows a list it calls "the most common reasons games don't make it through review" (source: Developer Portal, seen 2026-12-13). Prove each item before you tick it.
 
-| Portal item                                                                                      | How to prove it                                                                                                                                | In the kit                                                                                                                  |
-| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Loads and plays in desktop Chrome within 20 seconds, no errors                                   | Measure the first frame and count console errors in the **Basic build**. Check the console in the Preview tool too.                            | `tools/qa/startup.mjs` (timing marks `game:first-frame`, `game:first-play`), `tools/qa/browsers.mjs`                        |
-| Tested and works on mobile, or it's marked desktop only                                          | Play on a **real phone**, in portrait and landscape. Emulation covers layout and touch input, but not real GPUs, iOS audio or how touch feels. | `tools/qa/matrix.mjs` for emulation; a real phone through the GitHub Pages demo                                             |
-| Default language is English                                                                      | All player-facing text is English.                                                                                                             | `src/game/data/strings.ts` holds every string                                                                               |
-| The first minute makes it clear what to do, minimal reading or instructions needed               | Watch a tester who has never seen the game. Explain nothing.                                                                                   | [docs/game/playtest-guide.md](../game/playtest-guide.md), part 1                                                            |
-| Someone other than you has tested and played the game start to finish                            | One or two testers. A full run can be shortened with the debug menu.                                                                           | Playtest guide, part 2; `src/debug/DebugMenu.ts`                                                                            |
-| Not an asset-based template or a 1:1 clone. I own or have the rights to all code, art, and sound | All art and sound generated in code, or CC0 with the licence in `CREDITS.md`. An original name and content.                                    | `CREDITS.md`. The kit is a code starter, not an asset template: replace the placeholder game "Catch", its name and its art. |
+| Portal item                                                                                      | How to prove it                                                                                                                                | In the kit                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Loads and plays in desktop Chrome within 20 seconds, no errors                                   | Measure the first frame and count console errors in the **Basic build**. Check the console in the Preview tool too.                            | `tools/qa/startup.mjs` (timing marks `game:first-frame`, `game:first-play`), `tools/qa/browsers.mjs`                                            |
+| Tested and works on mobile, or it's marked desktop only                                          | Play on a **real phone**, in portrait and landscape. Emulation covers layout and touch input, but not real GPUs, iOS audio or how touch feels. | `tools/qa/matrix.mjs` for emulation; a real phone through the GitHub Pages demo                                                                 |
+| Default language is English                                                                      | All player-facing text is English.                                                                                                             | `src/game/data/strings.ts` holds every string                                                                                                   |
+| The first minute makes it clear what to do, minimal reading or instructions needed               | Watch a tester who has never seen the game. Explain nothing.                                                                                   | `docs/playtest-guide.md`, part 1                                                                                                                |
+| Someone other than you has tested and played the game start to finish                            | One or two testers. A long game can be shortened with the debug menu.                                                                          | Playtest guide, part 2; `src/debug/DebugMenu.ts`                                                                                                |
+| Not an asset-based template or a 1:1 clone. I own or have the rights to all code, art, and sound | All art and sound generated in code, or CC0 with the licence in `CREDITS.md`. An original name and content.                                    | `CREDITS.md`. The kit is a code starter, not an asset template: replace the placeholder game "Catch Starter", its name, its art and its scenes. |
 
-**Phone testing tip.** For Relic Driller, the home router's "client isolation" blocked the phone from reaching the PC's dev server. Testing worked through the GitHub Pages demo instead. A phone hotspot is another option: phones don't isolate devices on their own hotspot.
+**Phone testing tip.** A home router's "client isolation" can block the phone from reaching the PC's dev server. Test through the GitHub Pages demo instead. A phone hotspot is another option: phones don't isolate devices on their own hotspot.
 
 ## 3. Step by step
 
@@ -54,7 +56,7 @@ Go to **Account → Billing** and complete steps 1–4 (Tipalti: tax form and pa
 ### Step 3. Check the name
 
 1. Search crazygames.com for your title. Also try close variants: CrazyGames rejects names that are easily confused with another game, and names that are a common identifier (source: [requirements/gameplay](https://docs.crazygames.com/requirements/gameplay/), [FAQ](https://docs.crazygames.com/faq/), verified 2026-12-13).
-2. Write down the date and the result in `docs/game/store-listing.md`.
+2. Write down the date and the result in `docs/store-listing.md`.
 3. If the name must change, change only `GAME_TITLE` in `src/config.ts`. Never change `GAME_ID`: the save keys use it, and players would lose their progress. Then re-render the covers.
 
 ### Step 4. Create the game and upload the build
@@ -86,27 +88,28 @@ Check, for the Basic build:
 
 - [ ] The game loads quickly. The console shows the SDK environment `crazygames` and no errors.
 - [ ] Pressing PLAY fires `gameplayStart`. The end of a round fires `gameplayStop`.
-- [ ] Progress is kept: play, buy something, reload. Everything is still there.
+- [ ] Progress is kept: play, buy or unlock something, reload. Everything is still there.
 - [ ] As a guest, play, then log in: the progress moves to the account. Guests are stored locally and synced on login (source: [sdk/data](https://docs.crazygames.com/sdk/data/), verified 2026-12-13).
 - [ ] The site's mute control silences the game at once. The in-game sound button cannot unmute it, because the platform's `muteAudio` setting has priority (source: [sdk/game](https://docs.crazygames.com/sdk/game/), verified 2026-12-13).
 - [ ] On phones: both orientations work, and sound starts after the first tap and comes back after switching apps.
 
-The preview tool also has a **QA checklist** to fill in. Relic Driller answered "Terms/Privacy" with **N/A**, because the game has no accounts of its own. All other items were **Yes** (source: Developer Portal, seen 2026-12-13).
+The preview tool also has a **QA checklist** to fill in. Answer "Terms/Privacy" with **N/A** if the game has no accounts of its own. Answer the other items honestly. In the submission this chapter follows, all of them were **Yes** (source: Developer Portal, seen 2026-12-13).
 
 Read section 5 if the preview tool reports "First gameplay start: No".
 
 ### Step 7. Category and tags
 
-- **Category:** one, from the portal's list (section 4).
-- **Tags:** at most 5, from the portal's list. Choose tags that describe the real play.
+- **Category:** one, from the portal's list (section 4). Choose the main thing the player does.
+- **Tags:** at most 5, from the portal's list. Start with the mechanics, then the style. Choose tags that describe the real play, not the theme alone.
+- **Example, the placeholder game:** category Arcade; tags such as Skill, 2D and Collect (all three were in the portal's list on 2026-12-13).
 
 ### Step 8. AI tool disclosure
 
-Pick the AI tool you actually used. Relic Driller: Claude. Be honest; it is a disclosure, not a score.
+Pick the AI tool you actually used. If you built the game with Claude Code, that is Claude. Be honest; it is a disclosure, not a score.
 
 ### Step 9. Description and controls
 
-Paste them from `docs/game/store-listing.md`. Keep them in English, with no links ([09-store-assets.md](09-store-assets.md#9-listing-text)).
+Paste them from `docs/store-listing.md`. Keep them in English, with no links ([09-store-assets.md](09-store-assets.md#9-listing-text)).
 
 ### Step 10. Covers
 
@@ -118,28 +121,28 @@ Upload `preview-landscape-1920x1080.mp4` and `preview-portrait-1080x1620.mp4`. T
 
 ### Step 12. Submit
 
-Submit for **Basic Launch**. Then update the status line in `docs/game/submission-checklist.md`.
+Submit for **Basic Launch**. Then update the status line in `docs/submission-checklist.md`.
 
 ## 4. The form answers
 
-How Relic Driller filled in the upload form on 2026-12-13 (source: Developer Portal upload form, seen 2026-12-13).
+Every field of the upload form, what to enter and why (source: Developer Portal upload form, seen 2026-12-13). The last column shows the answers for the kit's placeholder game, Catch Starter. Write your own answers in `docs/store-listing.md`.
 
-| Field                          | What to enter                                                                                                                                              | Why                                                                                                                                                                                                                        | Relic Driller example                            |
+| Field                          | What to enter                                                                                                                                              | Why                                                                                                                                                                                                                        | Example (placeholder game)                       |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Name                           | The game title, exactly as in `GAME_TITLE`                                                                                                                 | Search CrazyGames first, so it isn't taken or easily confused                                                                                                                                                              | Relic Driller                                    |
+| Name                           | The game title, exactly as in `GAME_TITLE`                                                                                                                 | Search CrazyGames first, so it isn't taken or easily confused                                                                                                                                                              | Catch Starter                                    |
 | Game engine                    | "HTML5" for a Phaser or other web-library game                                                                                                             | Phaser is a library, not one of the listed engines                                                                                                                                                                         | HTML5                                            |
 | Upload files                   | The **contents** of `dist-basic/`: `index.html` + `assets/`, dragged in                                                                                    | `index.html` must be at the root. Not the folder, and not the full build. The zip in `release/` is the same content.                                                                                                       | `dist-basic/index.html` and `dist-basic/assets/` |
 | Save progress                  | "Yes, using the Data Module"                                                                                                                               | Otherwise the Data module throws `dataModuleDisabled` and saves stay in the browser only ([sdk/data](https://docs.crazygames.com/sdk/data/), verified 2026-12-13)                                                          | Yes, using the Data Module                       |
-| Game options: mobile support   | Tick it if the game is tested on real phones                                                                                                               | Phone players get the game. The mobile homepage also needs an initial download of at most 20 MB ([requirements/technical](https://docs.crazygames.com/requirements/technical/), verified 2026-12-13).                      | Ticked                                           |
-| Game options: SDK mute support | Tick it if the game follows the SDK's `muteAudio` setting                                                                                                  | The site's mute button must work. Respecting `muteAudio` is required for Full Implementation ([sdk/game](https://docs.crazygames.com/sdk/game/), verified 2026-12-13).                                                     | Ticked                                           |
-| Game options: multiplayer      | Leave it unticked for a single-player game                                                                                                                 | The game has no multiplayer                                                                                                                                                                                                | Not ticked                                       |
-| Category                       | One of: .io, action, adventure, arcade, beauty, board, card, clicker, driving, puzzle, shooting, simulation, sport, strategy, trivia, word                 | The portal's fixed list                                                                                                                                                                                                    | Arcade                                           |
-| Tags                           | At most 5, from the portal's list                                                                                                                          | They must describe the real game                                                                                                                                                                                           | Collect, Incremental, Idle, Skill, 2D            |
-| AI tool disclosure             | The tool actually used. Options include ChatGPT, Claude, Gemini, Grok, DeepSeek, GitHub Copilot, Cursor, Lovable, Bolt, Replit, Midjourney, other and none | An honest disclosure                                                                                                                                                                                                       | Claude                                           |
-| Description and controls       | From `docs/game/store-listing.md`                                                                                                                          | Required listing text                                                                                                                                                                                                      | See Relic Driller's `docs/store-listing.md`      |
+| Game options: mobile support   | Tick it if the game is tested on real phones                                                                                                               | Phone players get the game. The mobile homepage also needs an initial download of at most 20 MB ([requirements/technical](https://docs.crazygames.com/requirements/technical/), verified 2026-12-13).                      | Ticked, after real-phone tests                   |
+| Game options: SDK mute support | Tick it if the game follows the SDK's `muteAudio` setting                                                                                                  | The site's mute button must work. Respecting `muteAudio` is required for Full Implementation ([sdk/game](https://docs.crazygames.com/sdk/game/), verified 2026-12-13).                                                     | Ticked (`CrazyGamesPlatform` follows it)         |
+| Game options: multiplayer      | Leave it unticked for a single-player game                                                                                                                 | Tick it only if the game really has multiplayer                                                                                                                                                                            | Not ticked                                       |
+| Category                       | One of: .io, action, adventure, arcade, beauty, board, card, clicker, driving, puzzle, shooting, simulation, sport, strategy, trivia, word                 | The portal's fixed list. Choose the main thing the player does.                                                                                                                                                            | Arcade                                           |
+| Tags                           | At most 5, from the portal's list                                                                                                                          | They must describe the real game: mechanics first, then style                                                                                                                                                              | Skill, 2D, Collect                               |
+| AI tool disclosure             | The tool actually used. Options include ChatGPT, Claude, Gemini, Grok, DeepSeek, GitHub Copilot, Cursor, Lovable, Bolt, Replit, Midjourney, other and none | An honest disclosure                                                                                                                                                                                                       | Claude (built with Claude Code)                  |
+| Description and controls       | From `docs/store-listing.md`                                                                                                                               | Required listing text                                                                                                                                                                                                      | The filled-in `docs/store-listing.md`            |
 | Covers                         | Three PNGs: 1920×1080, 800×1200, 800×800                                                                                                                   | Mandatory sizes ([requirements/game-covers](https://docs.crazygames.com/requirements/game-covers/), verified 2026-12-13). Check "Show label zone": measured zones are landscape 41%×21%, square 36%×31%, portrait 42%×11%. | `store-assets/cover-*.png`                       |
-| Preview videos                 | MP4 or MOV, at most 20 s: landscape 1920×1080 and portrait 1080×1620. No audio. The cover is the opening frame.                                            | Mandatory, both orientations ([requirements/game-covers](https://docs.crazygames.com/requirements/game-covers/), verified 2026-12-13)                                                                                      | `store-assets/preview-*.mp4`, 16.8 s each        |
-| QA checklist (Preview tool)    | "Terms/Privacy": N/A for a game without accounts. All others: Yes.                                                                                         | The game has no accounts and collects no data of its own                                                                                                                                                                   | N/A, then Yes for the rest                       |
+| Preview videos                 | MP4 or MOV, at most 20 s: landscape 1920×1080 and portrait 1080×1620. No audio. The cover is the opening frame.                                            | Mandatory, both orientations ([requirements/game-covers](https://docs.crazygames.com/requirements/game-covers/), verified 2026-12-13)                                                                                      | `store-assets/preview-*.mp4`, 16.5 s each        |
+| QA checklist (Preview tool)    | "Terms/Privacy": N/A for a game without accounts. All others: Yes, when true.                                                                              | The game has no accounts and collects no data of its own                                                                                                                                                                   | N/A, then Yes for the rest                       |
 
 ## 5. Two preview-tool messages
 
@@ -152,12 +155,12 @@ How Relic Driller filled in the upload form on 2026-12-13 (source: Developer Por
 **Fix.**
 
 1. In the preview tool, press **Relaunch**.
-2. Then actually start playing: press PLAY (Relic Driller: DIG). `gameplayStart` must fire within the first minute.
+2. Then actually start playing: press your game's start button (the placeholder game: PLAY). `gameplayStart` must fire within the first minute.
 3. The check then passes. No code change is needed, as long as your game calls `gameplayStart` when the player reaches gameplay (source: [requirements/technical](https://docs.crazygames.com/requirements/technical/), verified 2026-12-13).
 
 ### "Invalid JSON"
 
-Relic Driller saw this once, as a panel message in the preview tool. It needed no code change. Treat it as a preview-tool quirk: reload the preview and check again. If it keeps coming back, look in the browser console for errors from your own game.
+This was seen once, as a panel message in the preview tool (Developer Portal, seen 2026-12-13). It needed no code change. Treat it as a preview-tool quirk: reload the preview and check again. If it keeps coming back, look in the browser console for errors from your own game.
 
 ## 6. After you submit
 

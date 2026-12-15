@@ -14,7 +14,9 @@ This chapter covers all three. Do it after the game is finished and tested, beca
 | `store-assets/cover-video-portrait-1080x1620.png` | 1080×1620 | No: the first frame of the portrait video | `tools/store/assets.mjs` |
 | `store-assets/preview-landscape-1920x1080.mp4`    | 1920×1080 | Yes                                       | `tools/store/videos.mjs` |
 | `store-assets/preview-portrait-1080x1620.mp4`     | 1080×1620 | Yes                                       | `tools/store/videos.mjs` |
-| `docs/game/store-listing.md`                      | text      | Copied into the portal form               | You                      |
+| `docs/store-listing.md`                           | text      | Copied into the portal form               | You                      |
+
+`docs/store-listing.md` is your game's copy of the template [docs/game/store-listing.md](../game/store-listing.md). `npm run init-game` makes the copy.
 
 The MP4 files are git-ignored (`store-assets/*.mp4` in `.gitignore`). They are large, and you can re-render them at any time.
 
@@ -33,12 +35,12 @@ Three covers are mandatory. All rules below come from the CrazyGames docs, excep
 | Not a plain screenshot | The cover is a composed illustration, not a frame of gameplay.                                      | [requirements/game-covers](https://docs.crazygames.com/requirements/game-covers/) |
 | Consistent             | The three sizes show the same art and title.                                                        | [requirements/game-covers](https://docs.crazygames.com/requirements/game-covers/) |
 | Label zone clear       | Keep the title out of the top-left label zone (section 2).                                          | Developer Portal, "Show label zone" preview, seen 2026-12-13                      |
-| File format            | Relic Driller uploaded PNG files. The docs give no format or file-size limit.                       | Developer Portal upload form, seen 2026-12-13. Check the current form.            |
+| File format            | PNG files are accepted; the kit renders PNG. The docs give no format or file-size limit.            | Developer Portal upload form, seen 2026-12-13. Check the current form.            |
 
 Two more rules are **kit guidelines, not written CrazyGames rules.** They serve CTR. CTR is scored against "the top 20% of games in Basic Launch in their category" ([resources/basic-launch-metrics](https://docs.crazygames.com/resources/basic-launch-metrics/), verified 2026-12-13).
 
 - **One focal point.** One thing to look at: the hero, or one glowing treasure. A thumbnail is small, and a busy cover reads as noise.
-- **Genre clear at a glance.** A player should guess what they will do from the cover alone: dig, race, shoot, match.
+- **Genre clear at a glance.** A player should guess what they will do from the cover alone: race, shoot, match, catch.
 
 Some practical checks:
 
@@ -46,13 +48,13 @@ Some practical checks:
 - Use the game's real art. A cover that promises a different game loses players in the first minute, and that hurts conversion.
 - Keep strong contrast between the focal point and the background.
 
-**Relic Driller example.** The drill bites into the ground, above a colourful cross-section of the seven layers. One glowing Legendary relic is the focal point. The bold title has a warm gradient. A vignette darkens the edges, so the eye goes to the centre column.
+**Example: the placeholder game's cover** (`src/debug/CoverScene.ts`). One big glowing gem drops into the basket: the single focal point. A few small, dimmed coins hint at collecting without competing with it. The bold title has a warm gradient and a dark outline. A new game replaces this art and keeps the layout logic.
 
 ## 2. The label zone
 
 CrazyGames overlays labels such as "NEW" on the top-left corner of a cover. The portal's cover upload has a **"Show label zone"** preview that shows this area. Keep the title, and the focal point, out of it.
 
-Measured from that preview for Relic Driller on 2026-12-13, with a small safety margin. The zone starts at the top-left corner:
+Measured from that preview on 2026-12-13, with a small safety margin. The zone starts at the top-left corner:
 
 | Cover               | Zone width       | Zone height       | Zone in pixels |
 | ------------------- | ---------------- | ----------------- | -------------- |
@@ -62,7 +64,7 @@ Measured from that preview for Relic Driller on 2026-12-13, with a small safety 
 
 (source: Developer Portal "Show label zone" preview, measured 2026-12-13. This is not in the docs. Re-check it in the portal on every upload, because the zone can change.)
 
-**In the kit:** `src/debug/CoverScene.ts` keeps these fractions in one constant (Relic Driller calls it `LABEL_ZONES`). It places the title outside the zone:
+**In the kit:** `src/debug/CoverScene.ts` keeps these fractions in one exported constant, `LABEL_ZONES`. It places the title outside the zone:
 
 - **Wide covers** (landscape and square): the title is centred in the free strip to the right of the zone, near the top.
 - **Portrait:** the title sits just below the zone.
@@ -72,7 +74,8 @@ Measured from that preview for Relic Driller on 2026-12-13, with a small safety 
 1. Run `npm run dev`.
 2. Open `http://localhost:5173/?cover=1&zones=1` in a window of the cover's size. You can use the DevTools device toolbar: set 1920×1080, 800×1200 or 800×800 at device pixel ratio 1.
 3. The label zone is drawn as a purple box with a white outline. The title must not touch it.
-4. After the upload, confirm with the portal's "Show label zone" preview.
+4. Or render check images for all sizes at once: `node tools/store/assets.mjs http://localhost:5173/ covers zones` writes `cover-*-zones.png` (git-ignored) next to the covers.
+5. After the upload, confirm with the portal's "Show label zone" preview.
 
 ## 3. Covers from the game
 
@@ -99,19 +102,20 @@ npm run dev
 node tools/store/assets.mjs http://localhost:5173/ covers
 ```
 
-Run it without `covers` to render the README screenshots too, or with `screenshots` for only those.
+Run it without `covers` to render the README screenshots too (into `docs/images/`), or with `screenshots` for only those.
 
 The script uses Playwright with the **installed** Edge or Chrome. On Windows, Smart App Control can block Playwright's own downloaded browsers, so don't rely on them.
 
 **Designing the cover scene for a new game:**
 
-1. Choose the focal point: your most attractive object, such as the hero mid-action or the rarest item.
-2. Measure the title first and place it outside the label zone. Place everything else below or around it.
-3. Let the background show the setting and the genre.
-4. Add a few small details, dimmed (lower alpha) and away from the focal point.
-5. Darken the edges with a vignette.
-6. Use a fixed seed for any randomness (the kit has `src/core/random.ts`), so every render is identical.
-7. Check with `&zones=1`, then render.
+1. Replace the art in `CoverScene.layout()`. Keep the title placement and the `LABEL_ZONES` logic.
+2. Choose the focal point: your most attractive object, such as the hero mid-action or the rarest item.
+3. Measure the title first and place it outside the label zone. Place everything else below or around it.
+4. Let the background show the setting and the genre.
+5. Add a few small details, dimmed (lower alpha) and away from the focal point.
+6. Darken the edges with a vignette, so the eye goes to the centre.
+7. Use a fixed seed for any randomness (the kit has `src/core/random.ts`), so every render is identical.
+8. Check with `&zones=1`, then render.
 
 **Other engines (Unity, Godot, Construct, GameMaker):** the same idea works. Make a debug-only scene that draws the cover at the window size. Then capture it at the exact pixel size: with the engine's own screenshot feature, or by running this script against the engine's web build. Or paint the covers in an image editor from the game's own art.
 
@@ -131,17 +135,17 @@ CrazyGames plays a short, muted preview when players hover the cover.
 | No fast-forward | No sped-up footage. Real-time clips joined by cuts are fine.                                                                   | [requirements/game-covers](https://docs.crazygames.com/requirements/game-covers/)                                                                                                          |
 | Not allowed     | A black screen or logo intro; black bars; the default mouse cursor; "Play now" or other promotional text; app or social icons. | [requirements/game-covers](https://docs.crazygames.com/requirements/game-covers/)                                                                                                          |
 
-**What a good video shows** (kit guideline): the core action within the first seconds after the cover, a moment of skill, some variety or progress, the reward, and the loop closing (for example an upgrade).
+**What a good video shows** (kit guideline): the main action within the first seconds after the cover, a moment of skill, some variety or progress, the reward, and the loop closing (for example an upgrade, an unlock or the next level).
 
-**Relic Driller's shot list** (16.8 s at 30 FPS):
+**The placeholder game's shot list** (16.5 s at 30 FPS), as it ships in `tools/store/videos.mjs`. A new game replaces it (section 7):
 
-| #   | Shot                                                                                | Length |
-| --- | ----------------------------------------------------------------------------------- | ------ |
-| 1   | The cover                                                                           | 1 s    |
-| 2   | The surface: DIG presses itself, the drill drops in and starts steering into relics | 5 s    |
-| 3   | Steering from the Fossil Layer into the Crystal Caves                               | 5.5 s  |
-| 4   | The tally: relics pop in, the coins count up                                        | 3.6 s  |
-| 5   | An upgrade bought in the workshop                                                   | 1.7 s  |
+| #   | Shot                                                                 | Length |
+| --- | -------------------------------------------------------------------- | ------ |
+| 1   | The cover                                                            | 1 s    |
+| 2   | Home: PLAY presses itself, and the run starts                        | 5 s    |
+| 3   | Later in the run: faster items, more hazards, the autopilot catching | 6 s    |
+| 4   | Results: the score and the coins count up                            | 3 s    |
+| 5   | Back home: an upgrade bought on camera                               | 1.5 s  |
 
 ## 5. How `tools/store/videos.mjs` works
 
@@ -171,7 +175,7 @@ The script reads `cover-landscape-1920x1080.png` and `cover-video-portrait-1080x
 8. Frames are encoded **in the browser** with WebCodecs (H.264, 8 Mbps) and muxed into an MP4 by **mediabunny**. No audio track is added, so the file has no sound.
 9. The MP4 goes back to Node in 2 MB base64 pieces through `page.exposeFunction`. Node writes `store-assets/preview-<name>-<width>x<height>.mp4` and prints the length, the frame count, the size and any page errors.
 
-The core of the stepping:
+The stepping, in short:
 
 ```js
 game.loop.stop(); // from here on, game time only moves when we step it
@@ -183,7 +187,7 @@ const step = () => {
 };
 ```
 
-**Relic Driller's result:** two videos of 16.8 s each (504 frames), H.264 MP4, no audio track, about 15 MB each, both opening on the cover.
+**Reference: a Phaser 3 game built with this kit (December 2026).** Two videos of 16.8 s each (504 frames), H.264 MP4, no audio track, about 15 MB each, both opening on the cover. That is far below the 50 MB limit.
 
 **Licences.** mediabunny is MPL-2.0 and Playwright (`playwright-core`) is Apache-2.0. Both are dev dependencies only and never ship in the game. List them in `CREDITS.md` anyway, as tools.
 
@@ -193,12 +197,12 @@ The page loads mediabunny from `/node_modules/mediabunny/dist/bundles/mediabunny
 
 ## 6. Gotchas
 
-| Problem                                                                          | Cause                                                                                                                                                                                                  | Fix                                                                                                                                                                                                                                               |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `VideoEncoder` (WebCodecs) is undefined, so encoding fails                       | WebCodecs exists only in a **secure context**: `localhost` or `https`. A LAN address such as `http://192.168.1.20:5173/` (from `npm run dev -- --host`) is not secure.                                 | Record against `http://localhost:5173/`.                                                                                                                                                                                                          |
-| The skip never finishes: "never reached: …", or the game stops at a scene change | A synchronous `for` loop of `game.step()` never yields. Promise callbacks never run, so game code that awaits something (Relic Driller's dive-to-tally hand-over awaits the ad break) never continues. | Yield after every step in the skip loop with `await null`. The recording loop already yields at each `await source.add(...)`.                                                                                                                     |
-| A "NEW LAYER" or "new area" banner covers the hero in the recording              | First-time content shows banners, tutorial hints and welcome panels. They also block the automatic start.                                                                                              | In demo mode, **pre-unlock the content** before the first frame: mark areas as reached, mark the tutorial as done, dismiss the welcome panel. Relic Driller unlocked the layers down to the Ember Depths and set the "has steered" tutorial flag. |
-| Checking frames with a `<video>` element shows old frames                        | `<video>` seeking in headless Edge showed **stale frames**, so a good video looked broken.                                                                                                             | Verify by **decoding** with mediabunny: `Input` + `CanvasSink`. When you give `CanvasSink` both `width` and `height`, you must also give `fit: 'fill'`.                                                                                           |
+| Problem                                                                          | Cause                                                                                                                                                                                                                          | Fix                                                                                                                                                                                                                                                                            |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `VideoEncoder` (WebCodecs) is undefined, so encoding fails                       | WebCodecs exists only in a **secure context**: `localhost` or `https`. A LAN address such as `http://192.168.1.20:5173/` (from `npm run dev -- --host`) is not secure.                                                         | Record against `http://localhost:5173/`.                                                                                                                                                                                                                                       |
+| The skip never finishes: "never reached: …", or the game stops at a scene change | A synchronous `for` loop of `game.step()` never yields. Promise callbacks never run, so game code that awaits something never continues. For example, the kit's Play → Results hand-over awaits the ad break, even with no ad. | Yield after every step in the skip loop with `await null`. The recording loop already yields at each `await source.add(...)`.                                                                                                                                                  |
+| A "new area" banner, a tutorial hint or a welcome panel covers the hero          | First-time content shows banners, tutorial hints and welcome panels. They also block the automatic start.                                                                                                                      | In demo mode, **pre-unlock the content** before the first frame: mark areas or levels as reached, mark tutorials as done, dismiss welcome panels. In demo mode the placeholder game adds 400 coins, buys 4 upgrades and skips its first-run hint (`src/main.ts`, `PlayScene`). |
+| Checking frames with a `<video>` element shows old frames                        | `<video>` seeking in headless Edge showed **stale frames**, so a good video looked broken.                                                                                                                                     | Verify by **decoding** with mediabunny: `Input` + `CanvasSink`. When you give `CanvasSink` both `width` and `height`, you must also give `fit: 'fill'`.                                                                                                                        |
 
 **Verifying a video.** This sketch runs inside a `localhost` page of the dev server (for WebCodecs and the module path). `blob` is the MP4 file, for example served to the page with Playwright's `page.route`:
 
@@ -216,18 +220,18 @@ Draw a few frames (0 s, 2 s, 6 s, 12 s and so on) side by side into one contact 
 
 ## 7. Editing the shot list for a new game
 
-1. **Plan 4–6 shots** in `docs/game/preview-video.md`. The total with the 1 s cover must be 15–20 s. Start with the core action, end with the reward or the upgrade.
+1. **Plan 4–6 shots** in your game's `docs/preview-video.md` (template: [docs/game/preview-video.md](../game/preview-video.md)). The total with the 1 s cover must be 15–20 s. Start with the main action, end with the reward or the loop closing.
 2. **Make demo mode interesting.** `?demo=1` should start from a mid-game save, with content pre-unlocked, tutorials marked done and no popups. An autopilot plays, and the buttons press themselves. Demo mode is dev-only; production builds ignore the flag.
-3. **Edit the shot list** in the recording function of `tools/store/videos.mjs`. Each shot is a pair:
+3. **Edit the shot list** in `tools/store/videos.mjs`, between the `// ---- SHOT LIST` and `// ---- END OF SHOT LIST ----` markers inside `record()`. Each shot is a pair: skip off camera to the moment, then record it. The helpers `active(key)` (is this scene running?) and `scene(key)` (the scene object) read the game:
 
    ```js
-   await skipUntil(() => game.scene.isActive('Play'), 10, 'play');
-   await shoot(5);
+   await skipUntil(() => active('Play') && scene('Play').sim.time >= 16, 60, 'mid-run');
+   await shoot(6);
    ```
 
-   Write each condition from your own scenes and state: a scene key, a depth, a score, a level number.
+   Write each condition from your own scenes and state: a scene key, a timer, a score, a level number.
 
-4. **One-off actions** go in the frame callback, for example `shoot(2, (i) => { if (i === 6) home.buy(id); })`. Call the scene's own method, so the action shows its normal feedback (sparkles, counters).
+4. **One-off actions** go in the frame callback, for example `shoot(1.5, (i) => { if (i === 6) scene('Home').buyUpgrade(); })`. Call the scene's own method, so the action shows its normal feedback (sparkles, counters).
 5. **Keep the cover names** in the script's `VIDEOS` list in step with `tools/store/assets.mjs`.
 6. **Render and check:** covers first, then the videos. Check the length, the size (under 50 MB), no audio track and the first frame. Use the contact sheet from section 6.
 7. **Watch both videos full screen once** before you upload.
@@ -269,16 +273,20 @@ Rules for all listing text:
 
 **Description.** How to write it:
 
-1. One bold line with the verbs of the loop, for example "Dig deep. Grab relics. Upgrade. Dig deeper."
+1. One bold line with the verbs of the loop, for example "Catch. Dodge. Upgrade. Beat your best."
 2. One short paragraph: what you do, and the goal.
-3. One short paragraph: the loop. What happens after a round, and what you spend rewards on.
-4. A **Features** list of 5–7 concrete items with numbers: "7 layers", "42 relics", "6 upgrades".
+3. One short paragraph: the loop. What happens after a round, and what you spend rewards on or unlock.
+4. A **Features** list of 5–7 concrete items with numbers, for example "5 worlds", "60 levels", "8 upgrades".
 5. One short closing line that names the goal. No "Play now".
 
 Also write a **short description** of one or two sentences, for any field that needs it.
 
 **Controls.** Group them by input: mouse, touch, keyboard. Then list the other actions (start, buy, mute). Name the real keys, such as "A / D or ← / →". Don't bind anything to Escape, because Escape exits fullscreen ([requirements/quality](https://docs.crazygames.com/requirements/quality/), verified 2026-12-13).
 
-**Category and tags.** Pick **one category** and **at most 5 tags**, all from the portal's own lists (Developer Portal upload form, seen 2026-12-13). The lists are in [10-submission.md](10-submission.md#4-the-form-answers). Choose tags that describe the play, not the theme alone. Relic Driller: category Arcade; tags Collect, Incremental, Idle, Skill, 2D.
+**Category and tags.** Pick **one category** and **at most 5 tags**, all from the portal's own lists (Developer Portal upload form, seen 2026-12-13). The lists are in [10-submission.md](10-submission.md#4-the-form-answers). How to choose:
 
-**Template:** fill in [docs/game/store-listing.md](../game/store-listing.md). It holds the title and name check, both descriptions, controls, category, tags and the submission settings.
+- **Category:** the main thing the player does, in the word a player would browse for.
+- **Tags:** first the mechanics (what the player does), then the style (2D, 3D, pixel) and the mood. Describe the play, not the theme alone. Use only tags that are true for the game.
+- **Example, the placeholder game:** category Arcade; tags such as Skill, 2D and Collect (all three were in the portal's list on 2026-12-13).
+
+**Template:** fill in your game's `docs/store-listing.md` (template: [docs/game/store-listing.md](../game/store-listing.md)). It holds the title and name check, both descriptions, controls, category, tags and the submission settings.

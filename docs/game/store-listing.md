@@ -1,4 +1,4 @@
-> **Template:** fill this in before you submit, then delete the guidance comments. Playbook: [09-store-assets.md](../playbook/09-store-assets.md#9-listing-text) and [10-submission.md](../playbook/10-submission.md#4-the-form-answers).
+> **Template:** fill this in before you submit, then delete the guidance comments. Playbook: [09-store-assets.md](playbook/09-store-assets.md#9-listing-text) and [10-submission.md](playbook/10-submission.md#4-the-form-answers).
 
 # Store listing (CrazyGames)
 
@@ -14,7 +14,7 @@ Name check: on `<DATE>`, a search of CrazyGames found `<RESULT>`. Close variants
 
 ## Short description
 
-<!-- One or two sentences: the core action and the goal. -->
+<!-- One or two sentences: the main action and the goal. -->
 
 > `<SHORT DESCRIPTION>`
 
@@ -22,7 +22,7 @@ Name check: on `<DATE>`, a search of CrazyGames found `<RESULT>`. Close variants
 
 <!-- 1. One bold line with the verbs of the loop.
      2. One short paragraph: what you do, and the goal.
-     3. One short paragraph: the loop after a round, and what you spend rewards on.
+     3. One short paragraph: the loop after a round, and what you spend rewards on or unlock.
      4. A Features list of 5-7 concrete items with numbers.
      5. One short closing line that names the goal. No "Play now". -->
 
@@ -60,7 +60,7 @@ Name check: on `<DATE>`, a search of CrazyGames found `<RESULT>`. Close variants
 
 ## Category and tags
 
-<!-- One category and at most 5 tags, from the portal's own lists (Developer Portal, seen 2026-12-13). Categories: .io, action, adventure, arcade, beauty, board, card, clicker, driving, puzzle, shooting, simulation, sport, strategy, trivia, word. Tags must describe what is really in the game. Relic Driller: Arcade; Collect, Incremental, Idle, Skill, 2D. -->
+<!-- One category and at most 5 tags, from the portal's own lists (Developer Portal, seen 2026-12-13). Categories: .io, action, adventure, arcade, beauty, board, card, clicker, driving, puzzle, shooting, simulation, sport, strategy, trivia, word. How to choose: the category is the main thing the player does; the tags name the mechanics first, then the style (2D, 3D, pixel) and the mood. Tags must describe what is really in the game. Example, the kit's placeholder game: Arcade; Skill, 2D, Collect. -->
 
 - **Category:** `<CATEGORY>`
 - **Tags (max 5):** `<TAG 1>`, `<TAG 2>`, `<TAG 3>`, `<TAG 4>`, `<TAG 5>`

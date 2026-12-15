@@ -4,6 +4,8 @@ Where ads may appear, how often, how rewarded ads must behave, and how to keep t
 
 **Ads are for Full Launch only.** In Basic Launch, ads are disabled even when the SDK is integrated, and every ad request returns `adError` with the code `adsDisabled` (source: https://docs.crazygames.com/resources/basic-launch-metrics/ and https://docs.crazygames.com/requirements/ads/, verified 2026-12-13). In the kit, only `npm run build:full` (and `dev:full`) requests ads.
 
+Examples marked "kit" come from the placeholder game that ships with the template, "Catch Starter". It has three ad placements: a midgame ad at **the break** (Play → Results), a rewarded **"2× coins"** on the Results screen, and a rewarded **"+1 life"** during a run. Your game replaces them with its own.
+
 ## Sources
 
 | Short name             | Page (verified 2026-12-13)                                  |
@@ -23,7 +25,7 @@ Where ads may appear, how often, how rewarded ads must behave, and how to keep t
 | Banner               | A static ad on a screen                           | Not during gameplay; only on screens that stay open 5+ s; max 2 per screen | The kit does not use banners                                                                   | [requirements/ads](https://docs.crazygames.com/requirements/ads/)                                                                        |
 | Any other ad network | -                                                 | **Not allowed.** Only SDK-served ads                                       | Third-party ads, external ads                                                                  | [requirements/ads](https://docs.crazygames.com/requirements/ads/), [requirements/intro](https://docs.crazygames.com/requirements/intro/) |
 
-**Natural breaks** are moments where play has already stopped and the player expects a pause: between the end of a round and its results screen, between levels. In Relic Driller the **only** midgame slot was the automatic dive → tally transition. A button press that navigates (Home, shop, settings, album) is never a slot.
+**Natural breaks** are moments where play has already stopped and the player expects a pause: between the end of a run and its results screen, between levels. In the kit the **only** midgame slot is the automatic run → results transition (`PlayScene.endRun()` calls `ads.midgameBreak()`). A button press that navigates (Home, shop, settings, a collection screen) is never a slot.
 
 ## 2. Frequency
 
@@ -36,16 +38,18 @@ Where ads may appear, how often, how rewarded ads must behave, and how to keep t
 
 The SDK enforces its 3-minute minimum itself, but do not lean on it: check your own pacing first, so the game never asks for an ad it will not get.
 
-**Relic Driller's numbers.** These are our choices, not CrazyGames rules. The kit keeps its own numbers in `src/game/data/ads.ts`; use these as a starting point for your game:
+**The kit's defaults** (`src/game/data/ads.ts`). These are starting points, not CrazyGames rules. Tune them for each game:
 
-| Placement          | Rule                                                                                                                                                                                          |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Midgame            | After at least 5 finished rounds, at least 4 min into the visit, at least 3 min after any ad (rewarded too)                                                                                   |
-| Any rewarded offer | After at least 2 finished rounds                                                                                                                                                              |
-| Rewarded 2× haul   | Hauls worth at least 20 coins; at least 4 min since the last offer                                                                                                                            |
-| Rewarded refuel    | Only on a run that ended at 75% or less of the depth record, at least 20 m deep, at most once per run, at least 6 min since the last offer. Refills only the shortfall, at most 40% of a tank |
+| Placement                                           | Defaults                                                                                                                                                                         |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `midgame`, at the break                             | `minTotalRuns` 3: after at least 3 finished runs. `minSessionMs` 3 min: at least 3 minutes into the visit. `minIntervalMs` 3 min: at least 3 minutes after any ad (rewarded too) |
+| Rewarded `doubleCoins` ("2× coins"), Results screen | `minTotalRuns` 2. `minIntervalMs` 3 min since the last such offer. `minValue` 10: only when the run earned at least 10 coins                                                     |
+| Rewarded `extraLife` ("+1 life"), during a run      | `minTotalRuns` 2. `minIntervalMs` 5 min since the last such offer. `duringRun: true`: at most once per run, and that run's break then gets no midgame ad and no other offer      |
 
-With these rules, a player who accepts every video sees at most about 25 videos per hour of play (midgame plus rewarded). Real players accept fewer.
+How to tune them:
+
+- **A slower game** (long levels, long runs) can show its first midgame ad after fewer runs. **A fast game** (runs of a few seconds) needs more runs, so the first ad still comes after "a reasonable amount of gameplay".
+- **Count the upper bound.** Work out how many videos per hour a player who accepts every offer would see (midgame plus rewarded). The simulator in [section 8](#8-simulate-the-economy-with-ads-on) can count it. Real players accept fewer.
 
 ## 3. Rewarded ads: the rules
 
@@ -63,14 +67,14 @@ With these rules, a player who accepts every video sees at most about 25 videos 
 | A rewarded button must never stay clickable when it would have no effect                                           | [requirements/ads](https://docs.crazygames.com/requirements/ads/)                                                              |
 | With ads disabled, no rewarded buttons that do nothing                                                             | [requirements/technical](https://docs.crazygames.com/requirements/technical/)                                                  |
 
-How Relic Driller applied them:
+How to apply them, with the kit as the example:
 
-- **One ad moment per break.** A break gets at most one of: a "keep playing" offer, a midgame ad, or a bonus offer. A refuel offer means no midgame ad and no 2× offer on that break. A midgame ad means no 2× offer on the results screen that follows.
-- **"Keep playing" without an active gameplay screen.** The refuel offer appears only at the moment the run would end (the tank is empty). Play is paused and `gameplayStop()` is sent before the offer shows.
-- **Equal buttons.** The rewarded button (with a video icon) sits next to an identical "Surface" or "Collect" button.
-- **The keyboard picks the no-video option.** Space and Enter choose "Surface" or "Collect", never the video.
-- **On failure, say so briefly.** A failed or unfilled video shows "No video available right now" and the button is removed. No reward.
-- **Decide the offer once.** The results screen decides whether to offer the bonus when it opens, so a resize never changes what the player was offered.
+- **One ad moment per break.** A break gets at most one of: a "keep playing" offer, a midgame ad, or a bonus offer. In the kit, a "+1 life" offer during a run means no midgame ad and no "2× coins" offer at that run's break. A midgame ad means no "2× coins" offer on the Results screen that follows.
+- **"Keep playing" without an active gameplay screen.** The offer appears only at the moment the run would end. In the kit, that is when the last life is lost: play is paused and `gameplayStop()` is sent before the offer shows. After a completed video the run continues and `gameplayStart()` is sent again.
+- **Equal buttons.** Put the rewarded button (with a video icon) next to a no-video button ("Continue" or "No thanks") of the same size, font and colour. In the kit, both buttons of a choice share one style constant (`CHOICE_BUTTON` in `ResultsScene.ts`, `OFFER_BUTTON` in `PlayScene.ts`); only the video mark differs. Keep it that way when you restyle.
+- **The keyboard picks the no-video option.** On the kit's Results screen, Space and Enter choose "Continue", never the video.
+- **On failure, say so briefly.** In the kit, a failed or unfilled "2× coins" video shows "No video right now" and the button is removed. A failed "+1 life" video simply ends the run. No reward either way.
+- **Decide the offer once.** The Results screen decides whether to offer the bonus when it opens, so a resize never changes what the player was offered.
 
 ## 4. During the ad: block, mute, pause, resume
 
@@ -89,7 +93,7 @@ The order of events:
 | 3    | `adFinished` or `adError`  | Resume the game loop. Unmute, unless the platform's `muteAudio` is on. Unblock input              |
 | 4    | Only after `adFinished`    | Grant the reward (rewarded ads only)                                                              |
 
-In Relic Driller, `AdService` receives two hooks: `onBusy(busy)` turns engine input off and on, and `onPlaying(playing)` sets the audio's platform mute and calls `game.pause()` / `game.resume()`. After any ad, check that music and effects return and that taps work at once, especially on iOS.
+In the kit, `AdService` receives two hooks (wired in `main.ts`): `onBusy(busy)` turns engine input off and on, and `onPlaying(playing)` sets the audio's platform mute and calls `game.pause()` / `game.resume()`. After any ad, check that music and effects return and that taps work at once, especially on iOS.
 
 ## 5. Ad blockers
 
@@ -105,7 +109,7 @@ How to detect it:
 - An `adError` with the code `adblock`.
 - The SDK script itself may be blocked. Then there is no SDK at all, and the game runs like the demo build (see [04-sdk-integration.md](04-sdk-integration.md#9-the-defensive-wrapper)).
 
-What to show: a short line **in place of** the rewarded button, for example Relic Driller's "Bonus videos are off while an ad blocker is on". Follow the same pacing as the offer, so the notice appears only where the button would have, and never nags. "Keep playing" offers are simply not shown.
+What to show: a short line **in place of** the rewarded button. The kit's is "Video unavailable: ad blocker on" (`STRINGS.adBlocked`). Follow the same pacing as the offer (`AdService.offerBlocked()`), so the notice appears only where the button would have, and never nags. "Keep playing" offers are simply not shown.
 
 ## 6. Error codes
 
@@ -143,23 +147,28 @@ flowchart LR
 
 **`src/core/ads/adPolicy.ts`: pure rules.**
 
-- Plain functions over a small pacing record: when the visit started, when the last ad and the last offers happened, and two flags for the current break (an offer was made; a midgame played).
-- No engine, no SDK and no clock inside: the caller passes `now`. That makes every rule easy to unit-test, and lets the economy simulator apply exactly the same rules.
-- Relic Driller's functions: `canShowMidgame`, `canOfferRefuel`, `canOfferDoubleHaul`, `refuelFraction`, plus `record…` functions that update the record.
+- Plain functions over a small pacing record: when the visit started, when the last ad and the last offers happened, and three flags (a during-run offer was made in this run; an offer was made at this break; a midgame played at this break).
+- No engine, no SDK and no clock inside: the caller passes `now`. That makes every rule easy to unit-test, and lets an economy simulator apply exactly the same rules.
+- The functions: `canShowMidgame`, `canOfferRewarded` (any offer kind, by its own rules), `startRun`, plus `record…` functions that update the record (`recordOffer`, `recordMidgame`, `recordRewardedWatched`).
 
 ```ts
-export function canShowMidgame(pacing: Readonly<AdPacing>, moment: AdMoment): boolean {
-  if (pacing.refuelOfferedThisDive) return false; // one ad moment per break
+export function canShowMidgame<K extends string>(
+  pacing: Readonly<AdPacing<K>>,
+  rules: AdRules<K>,
+  moment: AdMoment,
+): boolean {
+  if (pacing.offeredDuringRun) return false; // one ad moment per break
   if (moment.relaxed) return true; // dev only
+  const r = rules.midgame;
   return (
-    moment.finishedDives >= ADS.midgame.minTotalDives &&
-    moment.now - pacing.sessionStartAt >= ADS.midgame.minSessionMs &&
-    elapsedSince(pacing.lastAdAt, moment.now) >= ADS.midgame.minIntervalMs
+    moment.finishedRuns >= r.minTotalRuns &&
+    moment.now - pacing.sessionStartAt >= r.minSessionMs &&
+    elapsedSince(pacing.lastAdAt, moment.now) >= r.minIntervalMs
   );
 }
 ```
 
-**`src/game/data/ads.ts`: the numbers.** Every threshold lives here, with a comment that says which rule it serves. Change the numbers, not the code.
+**`src/game/data/ads.ts`: the numbers.** Every threshold lives here. Change the numbers, not the code. To add an offer, add its name to `RewardedKind` and its rules to `AD_RULES.rewarded`; mark an offer made during play with `duringRun: true`.
 
 **`src/core/ads/AdService.ts`: the only door.** Scenes never call `PlatformService` ad methods directly. `AdService`:
 
@@ -171,27 +180,29 @@ export function canShowMidgame(pacing: Readonly<AdPacing>, moment: AdMoment): bo
 - records the pacing after each ad and offer;
 - never throws: any error becomes "unavailable".
 
-**Dev-only relaxed pacing.** Relic Driller's `AdService` had a `relaxedPacing` flag, switched from the DEV menu and by the ad test scripts. It skips the time, round-count and value thresholds so every offer can be tried at once. The one-ad-moment-per-break rule still applies. Keep such a switch in your game: real pacing makes manual ad testing very slow.
+**Dev-only relaxed pacing.** The kit's `AdService` has a `relaxedPacing` flag, switched from the debug menu ("Ad pacing: real/relaxed") and by the ad test scripts. It skips the time, run-count and value thresholds so every offer can be tried at once. The one-ad-moment-per-break rule still applies. Keep such a switch in your game: real pacing makes manual ad testing very slow.
 
 ## 8. Simulate the economy with ads on
 
-**Rewards change your pacing.** Before shipping rewarded ads, run your economy simulator with the real pacing rules and a player who **accepts every video offered** (an upper bound; Relic Driller assumed 20 s per video). Compare it with the no-ads run.
+**Rewards change your pacing.** Before shipping rewarded ads, run your economy simulator with the real pacing rules and a player who **accepts every video offered** (an upper bound; assume about 20 s per video). Compare it with the no-ads run.
 
-Relic Driller's lesson. The first rewarded refuel filled the whole tank, and the simulator caught the problem before any player did:
+Reference: a Phaser 3 game built with this kit (December 2026). It was a progression game (target: 2–4 hours to the end). Its run ended when a resource ran out, and its rewarded offer refilled that resource. The simulator caught the problem before any player did:
 
-| Rewarded refuel design (accepts every video)                                                 | Time to the final layer                     | Why                                                                                                                 |
-| -------------------------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| No ads (baseline)                                                                            | 2 h 21 min                                  |                                                                                                                     |
-| Midgame ads only                                                                             | 2 h 28 min                                  | Ads only cost time                                                                                                  |
-| 2× haul only, once per 20-min session                                                        | 2 h 26 min                                  | Extra coins alone hardly matter                                                                                     |
-| **Full tank**, every 4 min                                                                   | **22 min**                                  | The refuel restarts the run at its deepest point, so the player reaches new layers long before their upgrades would |
-| 25% of a tank, once per session                                                              | 1 h 03 min                                  | Even one push past the record compounds                                                                             |
-| Second chance: only below 80% of the record, 40% of a tank                                   | 2 h 05 min (10th percentile 1 h 02 min)     | A run cut short plus 40% fuel could still overshoot the record                                                      |
-| **Final:** only at 75% or less of the record; refill only the shortfall (≤ 40%); every 6 min | **2 h 09 min** (10th percentile 1 h 49 min) | Brings the player back to about their usual result, never far past it                                               |
+| Rewarded refill design (accepts every video)                                                        | Time to the end                             | Why                                                                                                                      |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| No ads (baseline)                                                                                   | 2 h 21 min                                  |                                                                                                                          |
+| Midgame ads only                                                                                    | 2 h 28 min                                  | Ads only cost time                                                                                                       |
+| 2× coins only, once per 20-min session                                                              | 2 h 26 min                                  | Extra coins alone hardly matter                                                                                          |
+| **Full refill**, every 4 min                                                                        | **22 min**                                  | The refill continues the run from its furthest point, so the player reaches new content long before their upgrades would |
+| 25% refill, once per session                                                                        | 1 h 03 min                                  | Even one push past the player's best compounds                                                                           |
+| Second chance: only below 80% of the player's best, 40% refill                                      | 2 h 05 min (10th percentile 1 h 02 min)     | A run cut short plus 40% could still overshoot the best                                                                  |
+| **Final:** only at 75% or less of the player's best; refill only the shortfall (≤ 40%); every 6 min | **2 h 09 min** (10th percentile 1 h 49 min) | Brings the player back to about their usual result, never far past it                                                    |
 
-**The rule to keep:** a "keep playing" reward should **restore**, not **advance**. Make it a second chance after a bad run that brings the player back to their usual result. A reward that pushes past the player's progression frontier pays back for hours and compresses the whole game.
+**The rule to keep:** a "keep playing" reward that pushes players past their normal progress can compress a 2–4 hour game into about 20 minutes. Make such rewards **restore**, not **advance**: a second chance after a bad run that brings the player back to their usual result. A reward that pushes past the player's progression frontier pays back for hours and compresses the whole game. Simulate the economy with ads on.
 
-In the kit: the placeholder simulator is `src/game/sim/catchSim.ts`. Give your game's simulator an ads mode that calls the same `adPolicy` functions (Relic Driller: `npm run balance -- --ads`), and record the result in your balance report.
+The kit's "+1 life" follows this rule: it gives back one life, once per run, and the run's time limit does not change.
+
+In the kit: `src/game/sim/catchSim.ts` simulates one run of the placeholder; the kit has no balance script. Give your game's economy simulator (see [03-phases.md](03-phases.md), Phase 3) an ads mode that calls the same `adPolicy` functions (for example `npm run balance -- --ads`), and record the result in your balance report.
 
 ## 9. Test checklist
 
@@ -208,22 +219,24 @@ In the kit: the placeholder simulator is `src/game/sim/catchSim.ts`. Give your g
 
 - [ ] Ads show the SDK's test overlay text.
 - [ ] During the test ad the game is paused, muted and input-blocked. Afterwards play, audio and input come back.
-- [ ] The midgame ad appears only at the round → results break.
-- [ ] After a "keep playing" offer, neither a midgame ad nor a bonus offer appears on that break.
+- [ ] The midgame ad appears only at the break (run → results), and then no "2× coins" offer follows on that break.
+- [ ] A rewarded "+1 life" continues the run, and pays only after the ad.
+- [ ] After a "+1 life" offer, neither a midgame ad nor a "2× coins" offer appears at that run's break.
 - [ ] `npm run dev:basic`: no offers appear, even with relaxed pacing.
 
-**Fake SDK, error paths** (`npm run dev:full`, then `node tools/qa/ads-fake.mjs`). Relic Driller's results, as the expected behaviour:
+**Fake SDK, error paths** (`npm run dev:full`, then `node tools/qa/ads-fake.mjs [url] [scenario]`). The ad scenarios and their expected behaviour:
 
-| Scenario                          | Expected                                                                                                                                                                  |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Midgame unfilled, then 2× haul    | The bonus offer appears next to an identical "no thanks" button. During the video: paused and muted. Afterwards the reward is paid once and only the plain button remains |
-| Rewarded video fails (`unfilled`) | No reward. The button is removed. "No video available right now" shows. Input is unblocked                                                                                |
-| Ad blocker detected               | No "keep playing" offer and no ad request at all. The results screen shows the one-line notice                                                                            |
-| `adsDisabled` answer              | No further ad requests for the visit, no video buttons                                                                                                                    |
+| Scenario                | Expected                                                                                                                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `doubleCoins`           | The midgame ad is unfilled, so "2× coins" appears next to "Continue". During the video: paused and muted. Afterwards the reward is paid once and only the plain button remains |
+| `extraLife`             | Losing the last life shows the "+1 life" offer. After the video the run continues with 1 life. The SDK calls end with `gameplayStop`, `requestAd:rewarded`, `gameplayStart`    |
+| `rewardedError`         | The video is unfilled: no reward. The button is removed. "No video right now" shows. Input is unblocked                                                                        |
+| `adblock`               | No ad request at all, so no "keep playing" offer. The Results screen shows the one-line notice                                                                                 |
+| `adsDisabledForSession` | The first request answers `adsDisabled`. No further ad requests for the visit, no video buttons                                                                                |
 
 **Developer Portal Preview tool, full build only** (after an invitation to Full Launch):
 
-- [ ] No midgame ad before your minimum (Relic Driller: the first 5 rounds and 4 minutes). After that, at most one every 3 minutes, and only at the natural break.
+- [ ] No midgame ad before your minimum (kit default: the first 3 runs and 3 minutes). After that, at most one every 3 minutes, and only at the natural break.
 - [ ] Each rewarded offer appears only when its rules allow, next to an equal "no thanks" button.
 - [ ] The reward is granted only after a complete video. Closing or failing the video gives nothing and shows the short message.
 - [ ] With an ad blocker on, the game plays normally, no video buttons appear, and the notice shows instead.

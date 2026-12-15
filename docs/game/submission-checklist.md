@@ -1,4 +1,4 @@
-> **Template:** tick these off as you go, and keep the status line current. Playbook: [10-submission.md](../playbook/10-submission.md).
+> **Template:** tick these off as you go, and keep the status line current. Playbook: [10-submission.md](playbook/10-submission.md).
 
 # Submission checklist: `<GAME TITLE>`
 
@@ -20,7 +20,7 @@
 ## 1. Before anything else
 
 - [ ] **Name checked** on CrazyGames, with close variants. Date: `<DATE>`. Result: `<RESULT>`.
-- [ ] **Playtest done** with [playtest-guide.md](playtest-guide.md): a cold first session and a run to the end.
+- [ ] **Playtest done** with [playtest-guide.md](playtest-guide.md): a cold first session and a play-through to the end.
 - [ ] **Real devices tested** (see "Open issues" in [qa-report.md](qa-report.md)):
   - [ ] an Android phone (Chrome);
   - [ ] an iPhone (Safari: sound after the first tap and after switching apps);
@@ -75,7 +75,7 @@
 - [ ] Submitted on `<DATE>`. Status line updated.
 - [ ] QA email received on `<DATE>`. Result: `<RESULT>`.
 - [ ] Basic Launch started on `<DATE>`. The one allowed restart is only possible until `<START DATE + 7 DAYS>`.
-- [ ] Metrics watched with [11-post-launch.md](../playbook/11-post-launch.md).
+- [ ] Metrics watched with [11-post-launch.md](playbook/11-post-launch.md).
 
 ## 7. If invited to Full Launch
 

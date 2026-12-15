@@ -1,4 +1,4 @@
-/** Small seeded PRNG (mulberry32) so dives and tests are reproducible. */
+/** Small seeded PRNG (mulberry32) so runs and tests are reproducible. */
 export interface Rng {
   /** Uniform float in [0, 1). */
   next(): number;

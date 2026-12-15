@@ -2,7 +2,9 @@
 
 How a game talks to the CrazyGames HTML5 SDK v3: loading, start-up, gameplay events, mute, saves, and a wrapper that never breaks the game. Ads have their own chapter: [05-ads.md](05-ads.md).
 
-Every CrazyGames rule here was checked against docs.crazygames.com on 2026-12-13. The docs change. Before each submission, run `npm run docs:check` and re-read the pages below.
+Every CrazyGames rule here was checked against docs.crazygames.com on 2026-12-13. The docs change. Before each submission, re-read the pages below. (In the kit repo, `npm run docs:check` reports which of them changed.)
+
+Examples marked "kit" come from the placeholder game that ships with the template, "Catch Starter": one round of play is a **run**, the scenes are `Home` → `Play` → `Results`, and the run → results moment is **the break**. Your game replaces them.
 
 ## Sources
 
@@ -71,14 +73,14 @@ Test flags for `local`: `?muteAudio=true` and `?disableChat=true` force those se
 - A player on another site would wait 7 s for nothing. So the public demo is a separate build with no SDK script (`npm run build`).
 - Treat `disabled` exactly like "no SDK": keep no reference to it, and never call it again.
 
-**Start-up order** (Relic Driller's `main.ts`):
+**Start-up order** (the kit's `src/main.ts`):
 
 1. Record the `game:boot` timing mark.
 2. `await platform.init()`. Do this before loading the save: the Data module only works after `init()`.
 3. `platform.loadingStart()`.
 4. Create the save store with `platform.createStore()` and load the save.
-5. Start the engine. The Boot scene builds what the first screen needs, then hands over to Home.
-6. `platform.loadingStop()` once Home is ready.
+5. Start the engine. The Boot scene builds what the first screen needs.
+6. `platform.loadingStop()`, as Boot hands over to Home.
 
 ## 3. Loading events
 
@@ -95,39 +97,43 @@ Test flags for `local`: `?muteAudio=true` and `?disableChat=true` force those se
 - `gameplayStop()`: call it on every break: menu, level end, pause.
 - **Do not call either on focus or visibility changes.** The platform handles those itself.
 
-Exactly when, with the kit's placeholder game and with Relic Driller:
+Exactly when, with the kit's placeholder as the example:
 
-| Moment                                   | Call                                                      | Kit ("Catch")                 | Relic Driller                                |
-| ---------------------------------------- | --------------------------------------------------------- | ----------------------------- | -------------------------------------------- |
-| The player starts a round                | `gameplayStart()`                                         | PLAY pressed, Play scene runs | DIG pressed, the dive starts                 |
-| A pause menu opens / closes              | `gameplayStop()` / `gameplayStart()`                      | If your game has one          | (no pause menu)                              |
-| A "keep playing" offer appears mid-round | `gameplayStop()`. `gameplayStart()` again if play resumes | -                             | The tank runs dry and the refuel offer shows |
-| The round ends                           | `gameplayStop()`                                          | Before the Results scene      | The dive ends, before the winch and tally    |
-| Results, shop, album, settings           | Nothing (play is already stopped)                         | Results, Home                 | Tally, workshop, Album                       |
-| Tab hidden, window loses focus           | **Nothing**                                               | -                             | -                                            |
+| Moment                                      | Call                                                      | Kit (placeholder)                                       |
+| ------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------- |
+| The player starts a run (or a level)        | `gameplayStart()`                                         | PLAY pressed, the Play scene starts                     |
+| A pause menu opens / closes                 | `gameplayStop()` / `gameplayStart()`                      | No pause menu. Add the calls if your game has one       |
+| A "keep playing" offer appears during play  | `gameplayStop()`. `gameplayStart()` again if play resumes | The last life is lost and the "+1 life" offer shows     |
+| The run ends                                | `gameplayStop()`                                          | Before the break (any midgame ad) and the Results scene |
+| Results, shop, menus, collections, settings | Nothing (play is already stopped)                         | Results, Home                                           |
+| Tab hidden, window loses focus              | **Nothing**                                               | -                                                       |
 
-- **Send on change only.** Keep one `gameplayActive` flag and call the SDK only when it flips. Relic Driller's Dive scene has a `setGameplay(active)` helper that does this.
+- **Send on change only.** Keep one "is play active" state and call the SDK only when it flips. The kit's Play scene uses its `phase` field: `endRun()` sends `gameplayStop()` only if the phase was still `playing`.
 - **It also defines your "initial download".** With the SDK, CrazyGames measures the initial download up to the first `gameplayStart` (source: https://docs.crazygames.com/requirements/technical/, verified 2026-12-13). Anything loaded after that does not count against the limit.
 - **Land in gameplay.** Full Launch asks that new users land directly in gameplay, with at most one click (source: https://docs.crazygames.com/requirements/gameplay/, verified 2026-12-13). The kit's Home screen has PLAY one tap away.
 
-**Lesson: "First gameplay start: No (automatic)".** In the Developer Portal's Preview tool, the automatic QA check showed this for Relic Driller. Nothing was wrong: the checker had simply not seen a `gameplayStart` yet. Fix: press **Relaunch** in the Preview tool, then actually start playing (press PLAY) within the first minute.
+**Lesson: "First gameplay start: No (automatic)".** The automatic QA check in the Preview tool can show this (Developer Portal, seen 2026-12-13). Nothing is wrong: the checker has simply not seen a `gameplayStart` yet. Fix: press **Relaunch** in the Preview tool, then actually start playing (press PLAY) within the first minute.
 
 ## 5. `happytime`
 
 **Rule.** "Use this feature sparingly." There is no need to call it when a level is completed or an item is obtained (source: https://docs.crazygames.com/sdk/game/, verified 2026-12-13).
 
 - Keep it for rare, big moments: a handful per whole game, not per session.
-- Relic Driller calls it only on the **first-ever find of each Legendary relic**: 7 times in a whole game, the final relic included. Not on every new layer, and not on every Legendary.
+- Good moments: the first time the player reaches a new world, beats the final boss, or finds the rarest kind of item. In a collection game, "only the first find of each top-tier item" came to about 7 calls in a whole game.
+- Not on every level, and not on every rare item.
+- The kit's placeholder calls it once per game: when the last upgrade level is bought (`HomeScene.buyUpgrade()`). Replace it with your game's few rare, big moments (beating the final level, finishing a collection). Not every new best score or level.
 
 ## 6. Progress reporting
 
 `reportGameCompletedPercentage(0–100)` is available for reporting overall progress (source: https://docs.crazygames.com/sdk/game/, verified 2026-12-13).
 
-Relic Driller's pattern:
+The pattern:
 
-- The value is the share of the collection (the Relic Album) discovered. It reaches 100 only with the whole collection.
-- It is clamped to 0–100 and rounded down.
-- It only moves forward. It is reported at load and whenever it grows, never twice with the same value.
+- Pick one measure that reaches 100 only at the real end: the share of levels cleared, of the collection found, or of all upgrade levels bought.
+- Clamp it to 0–100 and round it down.
+- It only moves forward. Report it at load and whenever it grows, never twice with the same value.
+
+In the kit: `main.ts` reports the upgrade level as a share of its maximum level, and `CrazyGamesPlatform.reportProgress()` clamps and rounds down.
 
 ## 7. Mute: `settings.muteAudio`
 
@@ -145,9 +151,9 @@ effective mute = platform muteAudio OR an ad is playing OR the in-game toggle is
 
 - The in-game buttons can mute, but they can never unmute what the platform muted.
 - Read the setting once after `init()`, then follow the listener live, both ways.
-- On the submission form, tick "SDK mute support" (Relic Driller did, 2026-12-13).
+- On the submission form, tick "SDK mute support" (Developer Portal, seen 2026-12-13).
 
-In the kit: `PlatformService` carries the platform mute, and `AudioService` (`src/engine/audio/`) applies it on a separate input that the toggles cannot override. Relic Driller's names were `platform.muted`, `platform.onMutedChange()` and `audio.setPlatformMuted()`.
+In the kit: `platform.muted` and `platform.onMutedChange()` carry the platform mute. `main.ts` passes it (or "an ad is playing") to `audio.setPlatformMuted()`. `AudioService` (`src/engine/audio/`) applies it on a separate input that the toggles cannot override.
 
 ## 8. The Data module (saves)
 
@@ -169,9 +175,9 @@ In the kit: `PlatformService` carries the platform mute, and `AudioService` (`sr
 2. **Probe once at start.** Call `data.getItem(mainKey)` inside `try/catch`. If it throws (`dataModuleDisabled`), use localStorage for the whole session.
 3. **Never mix the two stores.** One session uses exactly one store. On CrazyGames with the module enabled, that is the Data module only.
 4. **Copy an existing local save in, once.** If the Data module has no main save but localStorage has one (for example, from an earlier build that saved locally), copy the main and backup keys across. Never delete the local copy.
-5. **Save often.** After every important event (end of a round, a purchase), and again on `visibilitychange` (hidden) and `pagehide`.
+5. **Save often.** After every important event (end of a run, a purchase), and again on `visibilitychange` (hidden) and `pagehide`.
 
-In the kit: `src/core/save/` builds the save service on top of any `KeyValueStore`, and `CrazyGamesPlatform` decides which store to hand it. In Relic Driller, `CrazyGamesPlatform.createStore()` returned the Data module, or localStorage, or memory if storage was blocked.
+In the kit: `src/core/save/` builds the save service on top of any `KeyValueStore`, and `CrazyGamesPlatform.createStore()` decides which store to hand it: the Data module, or localStorage, or memory if storage is blocked.
 
 ## 9. The defensive wrapper
 
@@ -184,7 +190,7 @@ Two rules for the whole codebase:
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | SDK script blocked or failed to load  | `window.CrazyGames` is missing: run without the SDK                                                                                           |
 | `init()` rejects                      | Log it, run without the SDK                                                                                                                   |
-| `init()` hangs                        | Give up after a timeout (20 s in Relic Driller, well above the 7 s `disabled` delay), run without the SDK                                     |
+| `init()` hangs                        | Give up after a timeout (20 s in the kit, well above the 7 s `disabled` delay), run without the SDK                                           |
 | Environment is `disabled`             | Keep no SDK reference: every call would throw                                                                                                 |
 | Any SDK call throws                   | Catch it, log it with a `[crazygames]` prefix, carry on                                                                                       |
 | An ad request gets no answer          | A watchdog gives up after 12 s if `adStarted` has not fired. Once an ad has started there is no limit: it ends with `adFinished` or `adError` |
@@ -192,7 +198,7 @@ Two rules for the whole codebase:
 | `adError` with `adsDisabled`          | Stop requesting ads for the rest of the visit                                                                                                 |
 | Ad blocker                            | Check `SDK.ad.hasAdblock()` in the background after `init()`, so it never delays the first frame                                              |
 
-The core of it:
+The key part:
 
 ```ts
 private call(name: string, fn: (sdk: CrazyGamesSdk) => void): void {
@@ -259,7 +265,7 @@ Unity, Godot, Construct and GameMaker use CrazyGames' own engine SDKs, not this 
    - every call is logged to the console (`HTML5 SDK …`);
    - ads show an overlay text instead of a real ad;
    - the Data module works, storing data in the browser.
-2. Check the console for the event order. Relic Driller's looked like this: `loadingStart`, `loadingStop`, `reportGameCompletedPercentage(0)`, `gameplayStart`, `gameplayStop`, then the ad.
+2. Check the console for the event order: `loadingStart`, `reportGameCompletedPercentage(0)` and `loadingStop` at start-up, `gameplayStart` when PLAY is pressed, `gameplayStop` when the run ends, then the ad (if the pacing allows one).
 3. Add `?muteAudio=true` to test the platform mute.
 4. Run `npm run dev:basic` to check the same with ads off: no ad offers may appear.
 5. In the console, `window.__dev.platform.environment` should be `local` (dev builds only).
@@ -274,16 +280,16 @@ The real SDK cannot be made to fail on demand. `tools/qa/ads-fake.mjs` serves a 
 node tools/qa/ads-fake.mjs [url] [scenario]
 ```
 
-What Relic Driller's version covered, and what passed:
+The platform scenarios, and the expected result:
 
-| Scenario                               | Expected result                                                                                             |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| SDK script blocked                     | Environment `none`, no ads, saves in localStorage, play works. The only console error is the blocked script |
-| Data module on                         | Saves go only to the Data module; localStorage untouched                                                    |
-| Data module off (`dataModuleDisabled`) | Saves go to localStorage                                                                                    |
-| Platform `muteAudio`                   | Silent at start, followed live both ways; the in-game toggle cannot unmute                                  |
-| `adsDisabled` answer                   | No further ad requests for the visit, no video buttons                                                      |
-| Ad blocker, unfilled, failed video     | See [05-ads.md](05-ads.md#9-test-checklist)                                                                 |
+| Scenario                                                    | Expected result                                                                                             |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `sdkBlocked`: SDK script blocked                            | Environment `none`, no ads, saves in localStorage, play works. The only console error is the blocked script |
+| `dataModule`: Data module on                                | Saves go only to the Data module; localStorage untouched                                                    |
+| `dataModule`: Data module off (`dataModuleDisabled`)        | Saves go to localStorage                                                                                    |
+| `mute`: platform `muteAudio`                                | Silent at start, followed live both ways; the in-game toggle cannot unmute                                  |
+| `adsDisabledForSession`: `adsDisabled` answer               | No further ad requests for the visit, no video buttons                                                      |
+| `doubleCoins`, `extraLife`, `rewardedError`, `adblock`: ads | See [05-ads.md](05-ads.md#9-test-checklist)                                                                 |
 
 ### Test on a phone
 
@@ -305,7 +311,7 @@ Then open the printed Network address with `?useLocalSdk=true` on the phone. If 
 | `game.loadingStart()`                                  | Right after `init()`                                                     | `platform.loadingStart()`, at start-up                                        |
 | `game.loadingStop()`                                   | The first interactive screen is ready                                    | `platform.loadingStop()`, when Boot hands over to Home                        |
 | `game.gameplayStart()`                                 | Play starts or resumes. Never on focus or visibility                     | `platform.gameplayStart()`, from the Play scene                               |
-| `game.gameplayStop()`                                  | Every break: round end, pause, offer, menu                               | `platform.gameplayStop()`, from the Play scene                                |
+| `game.gameplayStop()`                                  | Every break: run end, pause, offer, menu                                 | `platform.gameplayStop()`, from the Play scene                                |
 | `game.happytime()`                                     | Rare big moments only                                                    | `platform.happyTime()`                                                        |
 | `game.reportGameCompletedPercentage(n)`                | At load, and whenever overall progress grows                             | `platform.reportProgress(n)`                                                  |
 | `game.settings.muteAudio`, `addSettingsChangeListener` | Read after `init()`, then follow live                                    | `platform.muted`, `platform.onMutedChange()`, `src/engine/audio/AudioService` |
@@ -314,4 +320,4 @@ Then open the printed Network address with `?useLocalSdk=true` on the phone. If 
 | `ad.requestAd('rewarded', callbacks)`                  | Only after the player taps a rewarded button                             | `src/core/ads/AdService.ts`                                                   |
 | `data.getItem / setItem / removeItem`                  | Through the save service only                                            | `CrazyGamesPlatform.createStore()`, `src/core/save/`                          |
 
-All SDK calls live in `src/core/platform/CrazyGamesPlatform.ts`. The `platform.…` method names follow Relic Driller's `PlatformService`. If a name differs in your copy of the kit, `PlatformService.ts` is the reference.
+All SDK calls live in `src/core/platform/CrazyGamesPlatform.ts`. The `platform.…` method names are those of `src/core/platform/PlatformService.ts`. If a name differs in your copy of the kit, that file is the reference.

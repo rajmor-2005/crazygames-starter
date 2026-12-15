@@ -5,7 +5,7 @@ description: Make, ship and maintain HTML5 web games for CrazyGames with the use
 
 # CrazyGames Game Kit
 
-The user built and submitted a CrazyGames game (Relic Driller, Basic Launch submitted 2026-12-13) and packaged everything they learned into a kit:
+The user keeps a general-purpose kit for making **any** HTML5 game for CrazyGames (any genre; the code is Phaser 3 by default, the playbook also covers other engines). Every new game starts from it:
 
 - **Playbook:** `reference/playbook/` (copied from the kit at install time). Chapters 00–11, `lessons-learned.md`, `deprecated.md`, `CHANGELOG.md`, `sources.json`. Every CrazyGames rule there cites its docs page and a verified date.
 - **Starter template repo:** Vite + TypeScript + Phaser 3 with an engine-free core (platform/SDK wrapper, saves, ad pacing, viewport), QA scripts, store tools and a placeholder game. Its location: `reference/kit.json` (`localPath`, `repository`).
@@ -37,13 +37,23 @@ Pick the mode that matches the request, then follow it. Read the playbook chapte
    - the engine: default Phaser 3 with this kit; for other engines see [02-engine-choice.md](reference/playbook/02-engine-choice.md);
    - a working title (remind the user to search CrazyGames to check it isn't taken);
    - where to create the project.
-2. **Create the project from the template.** Prefer GitHub's **"Use this template"** on the kit repository: the user clicks it in the browser and gives you the new repo URL, which you clone. Otherwise, copy the kit folder without `.git`, `node_modules`, `dist*`, `release`, `store-assets/*.mp4` and `tools/qa/out`, then `git init`.
-3. **Rename:**
-   - `src/config.ts`: `GAME_TITLE`, `GAME_ID` (save keys and zip names; never change it after launch), `BACKGROUND_COLOR`;
-   - `package.json`: `name`, `version` 0.1.0, `description`;
-   - the favicon in `index.html`;
-   - `README.md`.
-     Copy `reference/templates/*.md` into the game's `docs/`.
+2. **Create the project from the template.** One repository per game. Prefer GitHub's **"Use this template"** on the kit repository (`repository` in `reference/kit.json`): the user clicks it in the browser and gives you the new repository URL, which you clone. Without GitHub, use `git clone <kit localPath> <new folder>`, then `git remote remove origin`.
+3. **Initialise it:**
+   1. Run `npm ci`.
+   2. Run `npm run init-game -- "<Title>"`, adding `--id <id>` if the title makes a poor id. The script:
+      - sets the title and the id (`GAME_ID` is used in save keys and zip names, so never change it after launch);
+      - copies the templates into `docs/`;
+      - writes the game's `README.md`, `CHANGELOG.md` and `CLAUDE.md`;
+      - keeps `docs/playbook/` as a snapshot;
+      - removes the kit-only parts.
+
+      It refuses to run inside the kit itself.
+
+   3. Run `npm run check` and commit.
+   4. Pick `BACKGROUND_COLOR` in `src/config.ts` and a favicon in `index.html`.
+
+   **The playbook to follow is this skill's `reference/playbook/`** (the live kit version), not the game's snapshot.
+
 4. **Phase 1:**
    - re-read the CrazyGames requirements pages listed in `sources.json`, and record what changed;
    - write `docs/design.md` from the template;

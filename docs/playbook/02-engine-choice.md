@@ -14,37 +14,37 @@ Whatever you choose, the CrazyGames rules are the same. See [01-requirements.md]
 
 ## Phaser 3: the kit default
 
-Relic Driller was built with Phaser 3.90, TypeScript and Vite. The kit uses the same stack (`"phaser": "^3.90.0"` in `package.json`).
+The kit uses Phaser 3.90, TypeScript and Vite (`"phaser": "^3.90.0"` in `package.json`). The placeholder game runs on it.
 
 ### Why Phaser 3
 
 - **Made for 2D browser games.** It has scenes, cameras (follow, shake, zoom), tweens, particle emitters, pointer and keyboard input, and texture generation from drawing code.
-- **Proven on CrazyGames' targets.** Relic Driller, measured in Phase 7 (`docs/qa-report.md` in that repo):
+- **Proven on CrazyGames' targets.** Reference: a Phaser 3 game built with this kit (December 2026), measured in its performance phase:
   - build: 1.29 MB, 356 KB gzipped, 2 files;
   - first frame: 0.73 s at 10 Mbps, 3.6 s on slow 4G with a 4× slower CPU;
-  - DIG → first play frame: 77 ms on desktop;
+  - play button → first play frame: 77 ms on desktop;
   - 60 FPS during a full run with a 4× slower CPU, on desktop and on a 390×844 phone viewport at 2× density.
-- **Art and audio in code.** Relic Driller drew every texture with Phaser graphics at runtime and made every sound with Web Audio. It shipped zero asset files.
+- **Art and audio in code.** You can draw every texture with Phaser graphics at runtime and make every sound with Web Audio. The reference game shipped zero asset files.
 - **The kit is ready.** `src/engine/` (scaler, scene base, UI widgets, audio), the cover scene, the QA scripts and the store tools all work with Phaser 3 today.
 
 ### The size cost
 
-- **Phaser itself is about 1.2 MB minified.** That was almost all of Relic Driller's 1.29 MB build.
+- **Phaser itself is about 1.2 MB minified.** That was almost all of the reference game's 1.29 MB build.
 - That is far below the CrazyGames limits (50 MB initial download, 20 MB for the mobile homepage; source: https://docs.crazygames.com/requirements/technical/, verified 2026-12-13) and inside the kit's 5 MB budget.
-- If you need more speed on slow phones: a custom Phaser build without unused systems (physics, tilemaps and so on) could roughly halve the bundle. Relic Driller listed this as a future option. It was not needed.
+- If you need more speed on slow phones: a custom Phaser build without unused systems (physics, tilemaps and so on) could roughly halve the bundle. The reference game did not need it.
 
-### Phaser 3 lessons from Relic Driller
+### Phaser 3 pitfalls
 
-| Problem or choice                                                                                                                                                                                    | What Relic Driller did                                                                                                                                         |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `TileSprite` keeps a canvas as large as the sprite, even in WebGL. Seven world-sized overlays allocated about 128 megapixels (roughly 500 MB of canvas) on every run. DIG → first frame took 750 ms. | One screen-sized overlay that follows the camera. DIG → first frame: 77 ms.                                                                                    |
-| All sound is synthesised, so Phaser's audio system is not needed.                                                                                                                                    | Phaser audio disabled. A Web Audio `AudioService` instead (`src/engine/audio/`).                                                                               |
-| Building all textures at boot cost 938 ms on a 4× slower CPU.                                                                                                                                        | Build what the first screen needs, then the rest in idle time in small slices. Boot textures: 163 ms.                                                          |
-| Particles and many objects per run.                                                                                                                                                                  | Phaser's particle emitters already reuse dead particles. An object pool was measured and not needed (60 FPS, no growth over 60 runs). Measure before you pool. |
+| Problem or choice                                                                                                                                                                                                         | What works                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A `TileSprite` keeps a canvas as large as the sprite, even in WebGL. A few world-sized background overlays allocated about 128 megapixels (roughly 500 MB of canvas) on every run. Play button → first frame took 750 ms. | One screen-sized overlay that follows the camera and scrolls its texture. Play button → first frame: 77 ms.                                                    |
+| All sound is synthesised, so Phaser's audio system is not needed.                                                                                                                                                         | Phaser audio disabled. A Web Audio `AudioService` instead (`src/engine/audio/`).                                                                               |
+| Building all textures at boot cost 938 ms on a 4× slower CPU.                                                                                                                                                             | Build what the first screen needs, then the rest in idle time in small slices. Boot textures: 163 ms.                                                          |
+| Particles and many objects per run.                                                                                                                                                                                       | Phaser's particle emitters already reuse dead particles. An object pool was measured and not needed (60 FPS, no growth over 60 runs). Measure before you pool. |
 
 ### Phaser 4
 
-Phaser 4 is out (4.3 on npm in December 2026). Relic Driller stayed on 3.90, because the brief asked for Phaser 3. Treat Phaser 4 as a port: follow the "Other JavaScript or TypeScript engines" checklist below, and expect API changes.
+Phaser 4 is out (4.3 on npm in December 2026). The kit stays on 3.90: its engine glue, tools and measurements are for Phaser 3. Treat Phaser 4 as a port: follow the "Other JavaScript or TypeScript engines" checklist below, and expect API changes.
 
 ## Other JavaScript or TypeScript engines
 
@@ -63,7 +63,7 @@ The kit is built so this is possible:
 ### Port checklist
 
 - [ ] **Scaler** (`src/engine/ResponsiveScaler.ts`). Size the canvas to the parent at device resolution, with the DPR capped by `MAX_DEVICE_PIXEL_RATIO` (2). On every resize, call `computeViewport` from `src/core/viewport.ts` and pass the design-unit size to the scenes.
-- [ ] **Scene base** (`src/engine/ResponsiveScene.ts`). Re-layout on every viewport change. Remove all listeners when a scene shuts down. Relic Driller checked this with a 60-run memory test.
+- [ ] **Scene base** (`src/engine/ResponsiveScene.ts`). Re-layout on every viewport change. Remove all listeners when a scene shuts down. Check this with a memory test over 50+ runs.
 - [ ] **UI widgets** (`src/engine/ui/`: `Button`, `IconButton`, `text`, `theme`, `toast`, `icons`). Keep tap targets at least 44 CSS px and text readable at the CrazyGames iframe sizes (see 06-layout-and-accessibility.md).
 - [ ] **Audio hookup** (`src/engine/audio/`). The synth is Web Audio and does not need Phaser. Rewire it: call `unlock()` from every user gesture (iOS rule T9), suspend while the tab is hidden, follow the platform mute (`PlatformService.onMutedChange`), and turn off the new engine's own audio if you do not use it.
 - [ ] **Game loop and pause.** Drive `FixedStepRunner` (`src/core/fixedStep.ts`) from the engine's frame callback. The ad flow must be able to pause the loop and block input.
@@ -85,22 +85,22 @@ These engines have their own CrazyGames SDK or integration. The details change, 
   - the ad rules and pacing (05-ads.md): never during play, equal "continue" buttons, never reward on error, mute only when the ad starts;
   - store assets (09-store-assets.md), submission (10-submission.md), QA (08-qa.md) and post-launch (11-post-launch.md).
 - **Build size matters more.** Engine runtimes are usually much larger than a 2D JavaScript library. Check your build against the limits early: ≤ 50 MB initial download, ≤ 20 MB for the mobile homepage, ≤ 1500 files (source: https://docs.crazygames.com/requirements/technical/, verified 2026-12-13).
-- **Compression.** sdk/intro says "Only compressed builds (Brotli/Gzip)". Relic Driller read this as a rule for engine builds such as Unity. Check the current text for your engine: https://docs.crazygames.com/sdk/intro/ (verified 2026-12-13).
-- **Upload form.** For a Phaser game the "Game engine" field is "HTML5". For another engine, pick it from the form's list.
-- **Keep the rules engine-free where you can.** Relic Driller's balance simulator worked because its rules did not depend on the engine (see Phase 3 in [03-phases.md](03-phases.md)). The same idea works in C#, GDScript or any other language.
+- **Compression.** sdk/intro says "Only compressed builds (Brotli/Gzip)". The kit reads this as a rule for engine builds such as Unity. Check the current text for your engine: https://docs.crazygames.com/sdk/intro/ (verified 2026-12-13).
+- **Upload form.** For a Phaser game the "Game engine" field is "HTML5" (Developer Portal, seen 2026-12-13). For another engine, pick it from the form's list.
+- **Keep the rules engine-free where you can.** A balance simulator can run the real game rules only if they do not depend on the engine (see Phase 3 in [03-phases.md](03-phases.md)). The same idea works in C#, GDScript or any other language.
 
 ## Comparison
 
 General and relative. Your own game will differ, so measure your build.
 
-| Option                  | Build size                     | Mobile performance                                           | Iteration speed                                  | Fit for "first fun in 10 s"                       |
-| ----------------------- | ------------------------------ | ------------------------------------------------------------ | ------------------------------------------------ | ------------------------------------------------- |
-| **Phaser 3 + this kit** | Small: about 1.2 MB for Phaser | Good for 2D. Relic Driller held 60 FPS with a 4× slower CPU. | Fastest here: code, tests and tools are ready    | Proven: first frame in 0.73 s, play one tap later |
-| Phaser 4                | Small (measure it)             | Expected to be similar (test it)                             | Fast once the engine glue is ported              | Good                                              |
-| PixiJS                  | Small (mostly a renderer)      | Good for 2D                                                  | Medium: you add scenes, tweens and UI yourself   | Good                                              |
-| Three.js                | Medium                         | 3D costs more GPU; test on weak phones                       | Medium                                           | Possible; watch the load time                     |
-| Plain canvas            | Smallest                       | Fine for simple scenes                                       | Slow: you build everything                       | Good                                              |
-| Unity                   | Usually large (engine runtime) | Test on phones early                                         | Fast in the editor; slower build and upload loop | Possible; watch size and load time closely        |
-| Godot                   | Usually large (engine runtime) | Test on phones early                                         | Fast in the editor; slower build and upload loop | Possible; watch size and load time closely        |
-| Construct               | Small to medium                | Good for 2D                                                  | Fast in the editor                               | Good                                              |
-| GameMaker               | Medium; depends on the export  | Good for 2D; test on phones                                  | Fast in the editor                               | Possible; check the web export                    |
+| Option                  | Build size                     | Mobile performance                                        | Iteration speed                                  | Fit for "first fun in 10 s"                          |
+| ----------------------- | ------------------------------ | --------------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------- |
+| **Phaser 3 + this kit** | Small: about 1.2 MB for Phaser | Good for 2D. Reference game: 60 FPS with a 4× slower CPU. | Fastest here: code, tests and tools are ready    | Reference: first frame in 0.73 s, play one tap later |
+| Phaser 4                | Small (measure it)             | Expected to be similar (test it)                          | Fast once the engine glue is ported              | Good                                                 |
+| PixiJS                  | Small (mostly a renderer)      | Good for 2D                                               | Medium: you add scenes, tweens and UI yourself   | Good                                                 |
+| Three.js                | Medium                         | 3D costs more GPU; test on weak phones                    | Medium                                           | Possible; watch the load time                        |
+| Plain canvas            | Smallest                       | Fine for simple scenes                                    | Slow: you build everything                       | Good                                                 |
+| Unity                   | Usually large (engine runtime) | Test on phones early                                      | Fast in the editor; slower build and upload loop | Possible; watch size and load time closely           |
+| Godot                   | Usually large (engine runtime) | Test on phones early                                      | Fast in the editor; slower build and upload loop | Possible; watch size and load time closely           |
+| Construct               | Small to medium                | Good for 2D                                               | Fast in the editor                               | Good                                                 |
+| GameMaker               | Medium; depends on the export  | Good for 2D; test on phones                               | Fast in the editor                               | Possible; check the web export                       |

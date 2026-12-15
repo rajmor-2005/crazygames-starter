@@ -24,7 +24,7 @@ How to make one layout work in any iframe size and orientation, stay sharp on ev
 | Avoid **Escape** (it exits fullscreen) and **Ctrl/Cmd+W**. Prefer layout-aware key bindings (for example ZQSD on AZERTY)                                                                                            | [requirements/quality](https://docs.crazygames.com/requirements/quality/)     |
 | Onboarding: simple and skippable, visuals over text (a recommended guideline)                                                                                                                                       | [requirements/quality](https://docs.crazygames.com/requirements/quality/)     |
 
-Relic Driller's requirements check found no exact numbers for tap-target size, minimum font size or colour contrast. The numbers in [section 7](#7-accessibility-basics) are the kit's own targets. If you need a platform number, check the current docs: https://docs.crazygames.com/requirements/quality/.
+A full read of the requirements pages (2026-12-13) found no exact numbers for tap-target size, minimum font size or colour contrast. The numbers in [section 7](#7-accessibility-basics) are the kit's own targets. If you need a platform number, check the current docs: https://docs.crazygames.com/requirements/quality/.
 
 ## 2. Any iframe size, any orientation
 
@@ -33,7 +33,7 @@ CrazyGames shows your game in an iframe. Its size changes with the player's wind
 - **Never assume an aspect ratio.** The same game must work at 16:9, 9:16, square, and very wide.
 - **Lay out from the viewport size only.** Never from "is this a phone?" (see the touch-API rule above). Pick the arrangement from the width, height and orientation.
 - **Re-layout on every change.** Each screen has one `layout(viewport)` function that places everything, and it runs again on every resize.
-- **Both orientations, one codebase.** Relic Driller laid out every screen in landscape and portrait. Even if you submit as landscape-only for mobile, desktop windows can still be tall.
+- **Both orientations, one codebase.** Lay out every screen for landscape and portrait. Even if you submit as landscape-only for mobile, desktop windows can still be tall.
 
 ## 3. Design units
 
@@ -59,7 +59,7 @@ The long side grows with the aspect ratio. Worked examples (computed with the ki
 | 800×800 square window         | 820×820           | 0.98          | 19.5 px         | 57 px        |
 
 - Use `cssPerUnit` to check real on-screen sizes: `size in CSS px = size in DU × cssPerUnit`.
-- Use system fonts. Relic Driller used a system font stack: no font download, no licence question.
+- Use system fonts. The kit uses a system font stack (`FONT_FAMILY` in `src/engine/ui/theme.ts`): no font download, no licence question.
 
 In the kit: `src/core/viewport.ts` (engine-free, unit-tested) and `VIEWPORT_OPTIONS` in `src/config.ts`.
 
@@ -85,14 +85,14 @@ The platform's fullscreen button, a rotation, an iframe resize and dragging the 
 | `window` `resize` and `orientationchange`      | A fallback for the same changes                                                                  |
 | `matchMedia('(resolution: <dpr>dppx)')` change | DPR changes (another monitor, browser zoom). Re-arm the query with the new DPR after each change |
 
-Two compatibility traps from Relic Driller:
+Two compatibility traps (the kit's `ResponsiveScaler` handles both):
 
 - **Guard `ResizeObserver`.** Check that it exists before using it.
-- **Old Safari.** `MediaQueryList.addEventListener` does not exist before Safari 14 (iOS 13), and the game threw at boot there. Fall back to the legacy `addListener` / `removeListener`.
+- **Old Safari.** `MediaQueryList.addEventListener` does not exist before Safari 14 (iOS 13), and a game that used it threw at boot there. Fall back to the legacy `addListener` / `removeListener`.
 
 ## 6. Touch, selection and the long-press magnifier
 
-The CSS from Relic Driller's `index.html`. Keep it in your game's `index.html`:
+The touch CSS from the kit's `index.html`. Keep it when you change the page:
 
 ```css
 html,
@@ -135,22 +135,24 @@ Also:
 
 ## 7. Accessibility basics
 
-| Item             | Kit target                                                                                       | How Relic Driller met it                                                                                                     |
-| ---------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| Tap targets      | **At least 44 CSS px** on every screen (a common WCAG/platform guideline, not a CrazyGames rule) | Buttons of 58 DU or more. A unit test checks 58 DU ≥ 44 CSS px on 360 px phones                                              |
-| Body text        | At least 16 CSS px on every CrazyGames iframe size listed in section 1                           | Body text is 20 DU. A unit test checks every listed size                                                                     |
-| Smallest text    | **No smaller than about 12 CSS px**, even on a 360 px phone                                      | Secondary text is 16 DU or more. A browser audit found 12.5 CSS px as the smallest, at 360×640                               |
-| Contrast         | Light text on dark backgrounds, with an outline                                                  | Cream text (`#fff8e7`) with a dark brown stroke (`#2b1a10`) on every screen. Rarity colours chosen for contrast on dark soil |
-| Not colour alone | Important states also differ in shape                                                            | Rarity frames get richer per tier: ring, studs, double ring, rays, rays and stars                                            |
-| Little reading   | Icons and numbers first. All strings in one file                                                 | A wordless steering hint; strings in one file, ready for translation                                                         |
-| Sound control    | Separate music and sound toggles, plus a key                                                     | Two buttons, and **M** toggles both. The platform mute overrides them                                                        |
-| Keyboard         | Keys by physical position (`KeyboardEvent.code`), never Escape                                   | A/D and the arrow keys; works on AZERTY too                                                                                  |
+| Item             | Kit target                                                                                       | How the kit meets it                                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Tap targets      | **At least 44 CSS px** on every screen (a common WCAG/platform guideline, not a CrazyGames rule) | Buttons of 58 DU or more (`MIN_TAP_TARGET_CSS_PX` in `theme.ts`). A unit test checks 58 DU ≥ 44 CSS px on 360 px phones               |
+| Body text        | At least 16 CSS px on every CrazyGames iframe size listed in section 1                           | Body text is 20 DU. A unit test checks every listed size                                                                              |
+| Smallest text    | **No smaller than about 12 CSS px**, even on a 360 px phone                                      | Secondary text is 16 DU or more. A unit test checks 16 DU ≥ 12 CSS px on 360 px phones                                                |
+| Contrast         | Light text on dark backgrounds, with an outline                                                  | Near-white text (`#fffaf0`) with a dark navy outline (`#0b1630`): `UI_COLORS` in `theme.ts`. Game colours chosen for their background |
+| Not colour alone | Important states also differ in shape                                                            | Hazards are spiky, coins are round. Item tiers can add detail per tier: a ring, studs, a double ring, rays, rays and stars            |
+| Little reading   | Icons and numbers first. All strings in one file                                                 | A wordless `← →` hint on the first run, gone once the player steers. All strings in `src/game/data/strings.ts`, ready for translation |
+| Sound control    | Separate music and sound toggles, plus a key                                                     | Two buttons on Home, and **M** toggles both. The platform mute overrides them                                                         |
+| Keyboard         | Keys by physical position (`KeyboardEvent.code`), never Escape                                   | The arrow keys and A/D; Space or Enter for the main button. No Escape                                                                 |
 
 Check contrast with any contrast checker on a screenshot. Check sizes with the unit tests and the matrix script (section 9).
 
-## 8. Lessons from Relic Driller
+## 8. Layout lessons
 
-**HUD overlap on phones.** On narrow phones, a two-digit cargo count ran into the fuel icon, and long depth readouts ran into the fuel bar.
+These come from a real game built with this kit. They apply to any game with a HUD, panels or cards.
+
+**HUD overlap on phones.** On narrow phones, a two-digit counter ran into the icon next to it, and a long number readout ran into a progress bar.
 
 - Fix: lay out HUD rows from **measured text widths**. Place the left and right items first, then fit the bar into the space between them.
 - Test with the longest values the game can show (big numbers, two-digit counts), not with the values of a fresh save.
@@ -160,7 +162,7 @@ Check contrast with any contrast checker on a screenshot. Check sizes with the u
 - Fix: take panel heights from the **measured** text height:
 
 ```ts
-const hint = addText(scene, 0, 124, STRINGS.ui.refuelHint, style, vp).setWordWrapWidth(w - 40);
+const hint = addText(scene, 0, 124, STRINGS.offerHint, style, vp).setWordWrapWidth(w - 40);
 const buttonY = 124 + hint.height + 24 + 36; // below the wrapped text, whatever its height
 const panelHeight = buttonY + 36 + 24;
 ```
@@ -197,7 +199,7 @@ At 320×180 everything should be present and usable, but small. That is below Cr
 - [ ] Use the platform's fullscreen button in the Preview tool, and leave fullscreen again.
 - [ ] Drag the window to a monitor with a different DPR: the game stays sharp.
 - [ ] On a real phone: rotate during play, long-press the screen (no magnifier, no menu), double-tap (no zoom), drag down (no pull-to-refresh).
-- [ ] Every screen at 360×640 and 640×360: no text under 12 CSS px, no tap target under 44 CSS px. (Relic Driller used a one-off browser script that measured every text object and tap target on every screen.)
+- [ ] Every screen at 360×640 and 640×360: no text under 12 CSS px, no tap target under 44 CSS px. (A one-off browser script that measures every text object and tap target on every screen makes this quick.)
 
 ## Other engines
 

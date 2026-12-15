@@ -4,9 +4,25 @@ Changes to the playbook, the kit code and the Claude skill. Newest first. Each e
 
 When you change the kit: bump `version` in `package.json` (minor for new rules or features, patch for fixes), add an entry here, run `npm run check`, then `npm run skill:install` so the skill uses the new version.
 
+## 1.1.0 (2026-12-15)
+
+The kit is now a general starting point for any game, not a record of one game.
+
+- **`npm run init-game -- "Title"`** (`tools/init-game.mjs`) turns a fresh copy made with "Use this template" into a new game project. It:
+  - sets the title and id;
+  - copies the document templates into `docs/`;
+  - writes the game's README, CHANGELOG and CLAUDE.md;
+  - keeps the playbook as a snapshot;
+  - removes the kit-only parts.
+
+  It refuses to run inside the kit itself.
+
+- **Playbook and templates rewritten for any game and genre.** One game's vocabulary is removed. Lessons are stated generally. Design and pacing targets are given per game type, and the ad pacing numbers are the kit's defaults.
+- **New template:** `docs/game/README.md` (the new game's README).
+
 ## 1.0.0 (2026-12-15)
 
-First version, extracted from Relic Driller after its Basic Launch submission (2026-12-13).
+First version: the infrastructure, tools and lessons of a first CrazyGames game (Basic Launch submission, 2026-12-13), made general for any future game.
 
 - **Playbook** (`docs/playbook/`): chapters 00–11, lessons learned, deprecated rules, this changelog and `sources.json` (17 CrazyGames docs pages, verified 2026-12-13, content hashes recorded 2026-12-15).
 - **Starter code:**

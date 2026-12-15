@@ -1,6 +1,6 @@
 # Working in this repository
 
-This repository is the **CrazyGames Game Kit** (`crazygames-starter`), or a game created from it with "Use this template". The kit is: a playbook (`docs/playbook/`), a starter game codebase, QA and store tools, and the source of the Claude Code skill `/crazygames-game` (`skill/crazygames-game/`).
+This repository is the **CrazyGames Game Kit** (`crazygames-starter`): the general starting point for every CrazyGames game the user makes, in any genre. (A game created from it runs `npm run init-game`, which replaces this file with the game's own.) Keep everything here general: no wording, numbers or assumptions that belong to one particular game or genre. The kit is: a playbook (`docs/playbook/`), a starter game codebase, QA and store tools, and the source of the Claude Code skill `/crazygames-game` (`skill/crazygames-game/`).
 
 ## Rules
 

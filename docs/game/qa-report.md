@@ -1,4 +1,4 @@
-> **Template:** fill this in during the QA phase, then delete the guidance comments. Playbook: [08-qa.md](../playbook/08-qa.md) and [07-performance.md](../playbook/07-performance.md).
+> **Template:** fill this in during the QA phase, then delete the guidance comments. Playbook: [08-qa.md](playbook/08-qa.md) and [07-performance.md](playbook/07-performance.md).
 
 # QA report: `<GAME TITLE>`
 
@@ -53,7 +53,7 @@ Measured on `<DATE>` against the production builds. Every number can be re-measu
 
 ## Frame rate
 
-<!-- Use scenarios that stress the game: a first round with a fresh save, and a late-game round with everything unlocked. -->
+<!-- Use scenarios that stress the game: a first round with a fresh save, and a late-game round with everything unlocked (the busiest screen your game has). -->
 
 | Scenario                                       | Avg FPS | Median frame | 95th pct | 99th pct | Frames over 50 ms |
 | ---------------------------------------------- | ------- | ------------ | -------- | -------- | ----------------- |
@@ -93,7 +93,7 @@ Measured on `<DATE>` against the production builds. Every number can be re-measu
 
 ### Window and iframe sizes
 
-<!-- Test inside an <iframe>, as CrazyGames embeds games. Include every size CrazyGames lists as needing to be readable (see 06-layout-and-accessibility.md), plus tiny, huge and portrait sizes. -->
+<!-- Test inside an <iframe>, as CrazyGames embeds games. Include every size CrazyGames lists as needing to be readable (see playbook/06-layout-and-accessibility.md), plus tiny, huge and portrait sizes. -->
 
 | Group                    | Sizes                                | Result     |
 | ------------------------ | ------------------------------------ | ---------- |
@@ -104,11 +104,11 @@ Measured on `<DATE>` against the production builds. Every number can be re-measu
 
 ### Backgrounding
 
-| Case                 | Expected                                      | Result     |
-| -------------------- | --------------------------------------------- | ---------- |
-| Tab switch mid-round | paused, no fast-forward on return             | `<RESULT>` |
-| Hide and show        | audio suspended, progress saved on hide       | `<RESULT>` |
-| Long absence         | offline rewards credited, welcome panel shown | `<RESULT>` |
+| Case                 | Expected                                                              | Result     |
+| -------------------- | --------------------------------------------------------------------- | ---------- |
+| Tab switch mid-round | paused, no fast-forward on return                                     | `<RESULT>` |
+| Hide and show        | audio suspended, progress saved on hide                               | `<RESULT>` |
+| Long absence         | `<IF THE GAME HAS TIME-BASED REWARDS: CREDITED, WELCOME PANEL SHOWN>` | `<RESULT>` |
 
 ### Saves
 
@@ -124,7 +124,7 @@ Measured on `<DATE>` against the production builds. Every number can be re-measu
 ### First-time vs returning player
 
 - **First visit:** `<RESULT: no popups, PLAY ready>`
-- **Returning after `<HOURS>`:** `<RESULT: what the welcome panel showed>`
+- **Returning after `<HOURS>`:** `<RESULT: progress kept; what the welcome panel showed, if the game has one>`
 
 ### Ads (CrazyGames builds)
 
@@ -144,9 +144,9 @@ Measured on `<DATE>` against the production builds. Every number can be re-measu
 
 - [ ] **Android phone, Chrome:** `<WHAT TO CHECK>`
 - [ ] **iPhone, Safari:** sound after the first tap, after switching apps and after locking the screen; both orientations
-- [ ] **Desktop Firefox and Safari:** load, play, results, upgrade, reload and check progress
+- [ ] **Desktop Firefox and Safari:** load, play, results, progress (upgrade, unlock or next level), reload and check progress
 - [ ] **A low-end device** (an older phone, or a 4 GB ChromeOS device)
-- [ ] **CrazyGames Preview tool:** the checks in [10-submission.md](../playbook/10-submission.md#step-6-preview-tool-and-qa-checklist)
+- [ ] **CrazyGames Preview tool:** the checks in [10-submission.md](playbook/10-submission.md#step-6-preview-tool-and-qa-checklist)
 
 Known minor items, not blocking:
 

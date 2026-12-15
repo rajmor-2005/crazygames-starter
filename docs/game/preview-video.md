@@ -1,4 +1,4 @@
-> **Template:** plan the preview videos here before you edit `tools/store/videos.mjs`, then delete the guidance comments. Playbook: [09-store-assets.md](../playbook/09-store-assets.md#4-preview-video-rules).
+> **Template:** plan the preview videos here before you edit `tools/store/videos.mjs`, then delete the guidance comments. Playbook: [09-store-assets.md](playbook/09-store-assets.md#4-preview-video-rules).
 
 # Preview videos: `<GAME TITLE>`
 
@@ -17,24 +17,24 @@
 
 ## Shot list
 
-<!-- 4-6 shots. The total, including the 1 s cover, must be 15-20 s. Open with the core action right after the cover; end with the reward or the upgrade. Each shot after the cover is a skipUntil(condition) + shoot(seconds) pair in tools/store/videos.mjs. Write the condition from your own scenes and state (window.__dev.game). Times are game time at 30 FPS: every recorded second is a real second of play. -->
+<!-- 4-6 shots. The total, including the 1 s cover, must be 15-20 s. Open with the main action right after the cover; end with the reward or the loop closing. Each shot after the cover is a skipUntil(condition) + shoot(seconds) pair in tools/store/videos.mjs. Write the condition from your own scenes and state (window.__dev.game). Times are game time at 30 FPS: every recorded second is a real second of play. -->
 
-| #   | Time      | Length          | Shot                                                                                        | Why                             | Start condition (`skipUntil`)                       |
-| --- | --------- | --------------- | ------------------------------------------------------------------------------------------- | ------------------------------- | --------------------------------------------------- |
-| 1   | 0.0–1.0 s | 1 s             | The cover (`cover-landscape-1920x1080.png`; portrait: `cover-video-portrait-1080x1620.png`) | Required opening frame          | none: drawn from the PNG                            |
-| 2   | `<TIME>`  | `<S>`           | `<THE CORE ACTION: THE ROUND STARTS>`                                                       | `<SHOWS THE MAIN VERB AT ONCE>` | `<for example game.scene.isActive('Home')>`         |
-| 3   | `<TIME>`  | `<S>`           | `<A SKILL MOMENT>`                                                                          | `<WHY>`                         | `<CONDITION>`                                       |
-| 4   | `<TIME>`  | `<S>`           | `<VARIETY OR PROGRESS: A NEW AREA, A RARE FIND>`                                            | `<WHY>`                         | `<CONDITION>`                                       |
-| 5   | `<TIME>`  | `<S>`           | `<THE REWARD: THE RESULTS SCREEN>`                                                          | `<WHY>`                         | `<CONDITION>`                                       |
-| 6   | `<TIME>`  | `<S>`           | `<THE LOOP: AN UPGRADE BOUGHT>`                                                             | `<WHY>`                         | `<CONDITION; THE PURCHASE IN THE onFrame CALLBACK>` |
-|     | **Total** | **`<15-20 S>`** |                                                                                             |                                 |                                                     |
+| #   | Time      | Length          | Shot                                                                                        | Why                             | Start condition (`skipUntil`)                           |
+| --- | --------- | --------------- | ------------------------------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------- |
+| 1   | 0.0–1.0 s | 1 s             | The cover (`cover-landscape-1920x1080.png`; portrait: `cover-video-portrait-1080x1620.png`) | Required opening frame          | none: drawn from the PNG                                |
+| 2   | `<TIME>`  | `<S>`           | `<THE MAIN ACTION: THE ROUND STARTS>`                                                       | `<SHOWS THE MAIN VERB AT ONCE>` | `<for example game.scene.isActive('Home')>`             |
+| 3   | `<TIME>`  | `<S>`           | `<A SKILL MOMENT>`                                                                          | `<WHY>`                         | `<CONDITION>`                                           |
+| 4   | `<TIME>`  | `<S>`           | `<VARIETY OR PROGRESS: A NEW AREA OR LEVEL, A RARE FIND>`                                   | `<WHY>`                         | `<CONDITION>`                                           |
+| 5   | `<TIME>`  | `<S>`           | `<THE REWARD: THE RESULTS SCREEN>`                                                          | `<WHY>`                         | `<CONDITION>`                                           |
+| 6   | `<TIME>`  | `<S>`           | `<THE LOOP CLOSES: AN UPGRADE, AN UNLOCK, THE NEXT LEVEL>`                                  | `<WHY>`                         | `<CONDITION; A ONE-OFF ACTION IN THE onFrame CALLBACK>` |
+|     | **Total** | **`<15-20 S>`** |                                                                                             |                                 |                                                         |
 
 ## Demo mode setup
 
 <!-- What ?demo=1 must prepare so nothing covers the hero and nothing blocks the automatic start. Demo mode is dev-only. -->
 
 - Starting save: `<MID-GAME UPGRADES AND CURRENCY>`
-- Pre-unlocked content (no first-time banners): `<AREAS MARKED AS REACHED>`
+- Pre-unlocked content (no first-time banners): `<AREAS OR LEVELS MARKED AS REACHED>`
 - Tutorial flags set: `<FLAGS>`
 - Popups dismissed: `<WELCOME PANEL, DAILY BONUS>`
 - Who plays: `<AUTOPILOT; WHICH BUTTONS PRESS THEMSELVES>`

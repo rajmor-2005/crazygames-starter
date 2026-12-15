@@ -1,23 +1,41 @@
 # CrazyGames Game Kit
 
-Everything I learned taking **Relic Driller** from an empty folder to a CrazyGames submission, packaged so the next game starts from there instead of from zero:
+A reusable starting point for **any** HTML5 game you make for [CrazyGames](https://docs.crazygames.com/): whatever the genre, whatever the idea. Create a new repository from this template, run one command, and you start with everything a CrazyGames game needs already built and tested, plus a handbook for the rest.
 
-- **A playbook.** [`docs/playbook/`](docs/playbook/00-overview.md) is a handbook for making, testing and shipping a CrazyGames HTML5 game. It covers the requirements, SDK, ads, layout, performance, QA, covers and videos, and the Developer Portal form field by field. Every rule cites the docs page it comes from and the date it was verified.
-- **A starter template.** Vite + TypeScript + Phaser 3, with an engine-free core: the CrazyGames SDK wrapper, saves, ad pacing and responsive layout. A tiny placeholder game shows every piece working together.
-- **Tools.** Validated CrazyGames upload zips, a size budget and browser QA scripts. Covers and preview videos are rendered from the game itself.
-- **A Claude Code skill.** `/crazygames-game` runs the same phased process for every new game, and keeps the kit up to date.
+- **A playbook.** [`docs/playbook/`](docs/playbook/00-overview.md) is a step-by-step handbook for making, testing and shipping a CrazyGames HTML5 game. It covers requirements, SDK, ads, layout, performance, QA, covers and videos, the Developer Portal form field by field, and what to do after launch. Every CrazyGames rule cites the docs page it comes from and the date it was verified.
+- **A starter codebase.** Vite + TypeScript + Phaser 3. The engine-free core has the CrazyGames SDK wrapper, saves, ad pacing and responsive layout. A tiny placeholder game, "Catch Starter", shows every piece working together; you replace it with your own game.
+- **Tools.** Validated CrazyGames upload zips, a size budget and browser QA scripts. Covers and preview videos are rendered from your game itself.
+- **A Claude Code skill.** `/crazygames-game` runs the same phased process for every new game, and keeps this kit up to date when CrazyGames changes its rules.
 
 | Home                                         | Play                                  | Results                                     |
 | -------------------------------------------- | ------------------------------------- | ------------------------------------------- |
 | ![Home screen](docs/images/desktop-home.jpg) | ![Play](docs/images/desktop-play.jpg) | ![Results](docs/images/desktop-results.jpg) |
 
+_The placeholder game that ships with the template._
+
 ## Start a new game
 
-1. On GitHub, click **Use this template**, then **Create a new repository**. Clone it.
-2. Run `npm ci`, then `npm run dev`, and open http://localhost:5173/. You should see the placeholder game "Catch Starter".
-3. In `src/config.ts`, change `GAME_TITLE`, `GAME_ID` and `BACKGROUND_COLOR`. Also change `name` in `package.json` and the favicon in `index.html`.
-4. Copy the templates from `docs/game/` into your design and launch documents.
-5. Follow [docs/playbook/03-phases.md](docs/playbook/03-phases.md). With Claude Code, run `/crazygames-game` and describe the game.
+1. On GitHub, click **Use this template**, then **Create a new repository** (one repository per game). Clone it.
+2. Make it your game:
+
+   ```sh
+   npm ci
+   npm run init-game -- "My Game Title"
+   npm run check
+   npm run dev
+   ```
+
+   `init-game` does four things:
+   - sets the title and id (save keys, zip names) everywhere;
+   - copies the document templates into `docs/` (design, store listing, submission checklist, QA report, playtest guide, preview video);
+   - writes the game's `README.md`, `CHANGELOG.md` and `CLAUDE.md`;
+   - removes the parts only the kit needs.
+
+   Add `--dry-run` to see the changes first.
+
+3. Commit, then follow [docs/playbook/03-phases.md](docs/playbook/03-phases.md): design first, then replace `src/game/` step by step. With Claude Code, run `/crazygames-game` and describe your game.
+
+The kit stays the source of truth. Your game keeps a snapshot of the playbook. The live version is in this repository and in the installed skill.
 
 ## What is inside
 
@@ -53,6 +71,7 @@ flowchart TB
 
 | Command                                        | What it does                                                                                                    |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `npm run init-game -- "Title"`                 | Once, in a new repository made from this template: turn the kit into your game                                  |
 | `npm run dev`                                  | Demo build, no SDK. The debug menu is the DEV button (or the ` key)                                             |
 | `npm run dev:basic` / `dev:full`               | With the CrazyGames SDK in its localhost test mode; `full` adds ads                                             |
 | `npm run check`                                | Typecheck, lint, formatting and unit tests                                                                      |

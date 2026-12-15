@@ -17,6 +17,7 @@ function gitRemote() {
     return execFileSync('git', ['remote', 'get-url', 'origin'], {
       cwd: KIT,
       encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
     }).trim();
   } catch {
     return null;
