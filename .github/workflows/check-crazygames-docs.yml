@@ -1,0 +1,45 @@
+# Once a month (and on demand), checks whether the CrazyGames docs pages the playbook relies on
+# have changed or were not re-verified for too long (tools/check-sources.mjs). If so, it opens an
+# issue (or comments on the open one) listing the pages and the playbook chapters to update.
+name: Check CrazyGames docs
+
+on:
+  schedule:
+    - cron: '0 6 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # Exit code 1 means "a human needs to look": changed, failed or stale pages.
+      - id: check
+        run: |
+          if node tools/check-sources.mjs --markdown > docs-check.md; then
+            echo "attention=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "attention=true" >> "$GITHUB_OUTPUT"
+          fi
+          cat docs-check.md
+
+      - if: steps.check.outputs.attention == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="CrazyGames docs changed: re-verify the playbook"
+          existing=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file docs-check.md
+          else
+            gh issue create --title "$title" --body-file docs-check.md
+          fi

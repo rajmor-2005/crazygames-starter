@@ -1,0 +1,16 @@
+# Weekly update pull requests for npm packages (Phaser, Vite, …) and GitHub Actions versions.
+# Each PR runs the deploy workflow's checks on merge; review the changelogs of major updates.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      dev-tools:
+        dependency-type: development
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
