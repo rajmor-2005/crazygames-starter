@@ -1,0 +1,52 @@
+{
+  "name": "crazygames-starter",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Starter kit for CrazyGames HTML5 games: platform SDK wrapper, saves, ad pacing, responsive layout, QA and store-asset tools, a playbook and a Claude Code skill.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "vite",
+    "dev:basic": "vite --mode basic",
+    "dev:full": "vite --mode full",
+    "build": "npm run typecheck && vite build",
+    "build:basic": "npm run typecheck && vite build --mode basic",
+    "build:full": "npm run typecheck && vite build --mode full",
+    "preview": "vite preview",
+    "preview:basic": "vite preview --mode basic",
+    "preview:full": "vite preview --mode full",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test",
+    "size": "tsx tools/check-size.ts",
+    "package": "npm run check && npm run build:basic && npm run build:full && tsx tools/package.ts",
+    "docs:check": "node tools/check-sources.mjs",
+    "docs:check:update": "node tools/check-sources.mjs --update",
+    "skill:install": "node tools/install-skill.mjs"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.5",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "fflate": "^0.8.4",
+    "globals": "^17.15.0",
+    "mediabunny": "^1.66.7",
+    "playwright-core": "^1.66.0",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

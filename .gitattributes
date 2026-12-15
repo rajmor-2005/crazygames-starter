@@ -1,0 +1,6 @@
+# Normalise line endings so Prettier (endOfLine: lf) behaves the same on Windows and CI.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.zip binary

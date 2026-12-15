@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-basic/
+dist-full/
+release/
+coverage/
+*.tsbuildinfo
+
+# Test / tooling artefacts
+# Preview videos are large and re-rendered by tools/store/videos.mjs.
+store-assets/*.mp4
+tools/qa/out/
+test-results/
+playwright-report/
+.vite/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Local environment overrides
+.env.local
+.env.*.local
+# Label-zone check images (node tools/store/assets.mjs <url> covers zones).
+store-assets/*-zones.png
+store-assets/*-contact-sheet.png

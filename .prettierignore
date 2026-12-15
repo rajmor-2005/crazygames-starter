@@ -1,0 +1,9 @@
+dist/
+dist-basic/
+dist-full/
+release/
+coverage/
+node_modules/
+package-lock.json
+store-assets/
+tools/qa/out/
