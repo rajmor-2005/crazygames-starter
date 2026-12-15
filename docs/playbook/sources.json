@@ -1,0 +1,185 @@
+{
+  "verified": "2026-12-13",
+  "maxAgeDays": 90,
+  "sources": [
+    {
+      "id": "docs-home",
+      "url": "https://docs.crazygames.com/",
+      "topic": "Docs home: launch process and the four metrics",
+      "usedIn": [
+        "00-overview.md",
+        "01-requirements.md",
+        "02-engine-choice.md",
+        "10-submission.md",
+        "11-post-launch.md"
+      ],
+      "verified": "2026-12-13",
+      "hash": "263832eaacecdb0e"
+    },
+    {
+      "id": "basic-launch-metrics",
+      "url": "https://docs.crazygames.com/resources/basic-launch-metrics/",
+      "topic": "Basic Launch guide: duration, restart, metrics and benchmarks",
+      "usedIn": [
+        "00-overview.md",
+        "01-requirements.md",
+        "03-phases.md",
+        "10-submission.md",
+        "11-post-launch.md"
+      ],
+      "verified": "2026-12-13",
+      "hash": "2c126008920b92d3"
+    },
+    {
+      "id": "requirements-intro",
+      "url": "https://docs.crazygames.com/requirements/intro/",
+      "topic": "Requirements: intro",
+      "usedIn": [
+        "00-overview.md",
+        "01-requirements.md",
+        "04-sdk-integration.md",
+        "10-submission.md"
+      ],
+      "verified": "2026-12-13",
+      "hash": "734cb0651641dfd6"
+    },
+    {
+      "id": "requirements-technical",
+      "url": "https://docs.crazygames.com/requirements/technical/",
+      "topic": "Technical requirements",
+      "usedIn": [
+        "01-requirements.md",
+        "02-engine-choice.md",
+        "04-sdk-integration.md",
+        "06-layout-and-accessibility.md",
+        "07-performance.md",
+        "08-qa.md",
+        "10-submission.md"
+      ],
+      "verified": "2026-12-13",
+      "hash": "9f4e966e98d90f67"
+    },
+    {
+      "id": "requirements-gameplay",
+      "url": "https://docs.crazygames.com/requirements/gameplay/",
+      "topic": "Gameplay requirements: iframe sizes, refresh rates, language, originality, links",
+      "usedIn": [
+        "01-requirements.md",
+        "03-phases.md",
+        "06-layout-and-accessibility.md",
+        "08-qa.md",
+        "10-submission.md"
+      ],
+      "verified": "2026-12-13",
+      "hash": "adeb901ca041129c"
+    },
+    {
+      "id": "requirements-ads",
+      "url": "https://docs.crazygames.com/requirements/ads/",
+      "topic": "Ad requirements: placement, frequency, rewarded rules, ad blockers",
+      "usedIn": ["01-requirements.md", "05-ads.md", "10-submission.md"],
+      "verified": "2026-12-13",
+      "hash": "2b773e0fa45ee732"
+    },
+    {
+      "id": "requirements-account-integration",
+      "url": "https://docs.crazygames.com/requirements/account-integration/",
+      "topic": "Account integration requirements: guests, logins, progress saving",
+      "usedIn": ["01-requirements.md", "04-sdk-integration.md", "10-submission.md"],
+      "verified": "2026-12-13",
+      "hash": "b790fc3a77b09d29"
+    },
+    {
+      "id": "requirements-game-covers",
+      "url": "https://docs.crazygames.com/requirements/game-covers/",
+      "topic": "Game covers and preview videos",
+      "usedIn": ["01-requirements.md", "09-store-assets.md", "10-submission.md"],
+      "verified": "2026-12-13",
+      "hash": "c673ed4a27460e84"
+    },
+    {
+      "id": "requirements-quality",
+      "url": "https://docs.crazygames.com/requirements/quality/",
+      "topic": "Quality guidelines: onboarding, controls, key bindings",
+      "usedIn": [
+        "01-requirements.md",
+        "06-layout-and-accessibility.md",
+        "08-qa.md",
+        "10-submission.md"
+      ],
+      "verified": "2026-12-13",
+      "hash": "2c3643033aa6b2e8"
+    },
+    {
+      "id": "sdk-intro",
+      "url": "https://docs.crazygames.com/sdk/intro/",
+      "topic": "HTML5 SDK v3: script tag, init, environments, local test mode",
+      "usedIn": [
+        "01-requirements.md",
+        "02-engine-choice.md",
+        "04-sdk-integration.md",
+        "08-qa.md",
+        "10-submission.md",
+        "11-post-launch.md"
+      ],
+      "verified": "2026-12-13",
+      "hash": "94e511058227613f"
+    },
+    {
+      "id": "sdk-game",
+      "url": "https://docs.crazygames.com/sdk/game/",
+      "topic": "SDK game module: loading and gameplay events, happytime, muteAudio, progress",
+      "usedIn": ["01-requirements.md", "04-sdk-integration.md", "10-submission.md"],
+      "verified": "2026-12-13",
+      "hash": "da066c26156ecdf6"
+    },
+    {
+      "id": "sdk-video-ads",
+      "url": "https://docs.crazygames.com/sdk/video-ads/",
+      "topic": "SDK video ads: requestAd, callbacks, error codes, ad blocker check",
+      "usedIn": ["01-requirements.md", "04-sdk-integration.md", "05-ads.md", "10-submission.md"],
+      "verified": "2026-12-13",
+      "hash": "26ccd7d52867f260"
+    },
+    {
+      "id": "sdk-data",
+      "url": "https://docs.crazygames.com/sdk/data/",
+      "topic": "SDK data module: progress saves, limits, submission setting",
+      "usedIn": ["01-requirements.md", "04-sdk-integration.md", "10-submission.md"],
+      "verified": "2026-12-13",
+      "hash": "3aece334c5ee5cf3"
+    },
+    {
+      "id": "sdk-user",
+      "url": "https://docs.crazygames.com/sdk/user/",
+      "topic": "SDK user module: accounts, username and avatar",
+      "usedIn": ["01-requirements.md", "04-sdk-integration.md"],
+      "verified": "2026-12-13",
+      "hash": "60aa8c4a1f8adbb8"
+    },
+    {
+      "id": "sdk-banners",
+      "url": "https://docs.crazygames.com/sdk/banners/",
+      "topic": "SDK banners",
+      "usedIn": ["01-requirements.md", "05-ads.md"],
+      "verified": "2026-12-13",
+      "hash": "706ab424ed38c416"
+    },
+    {
+      "id": "faq",
+      "url": "https://docs.crazygames.com/faq/",
+      "topic": "FAQ: originality, audience, rejection reasons",
+      "usedIn": ["01-requirements.md", "10-submission.md"],
+      "verified": "2026-12-13",
+      "hash": "9cbb9860a08f97ef"
+    },
+    {
+      "id": "payouts",
+      "url": "https://docs.crazygames.com/payouts/",
+      "topic": "Payouts: billing setup before submission, payment methods, minimum payout",
+      "usedIn": ["01-requirements.md", "10-submission.md"],
+      "verified": "2026-12-13",
+      "hash": "82dab9c4949c1bce"
+    }
+  ]
+}
