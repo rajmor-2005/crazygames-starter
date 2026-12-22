@@ -41,13 +41,13 @@
     "eslint-config-prettier": "^10.2.0",
     "fflate": "^0.8.4",
     "globals": "^17.15.0",
-    "mediabunny": "^1.66.7",
-    "playwright-core": "^1.66.0",
-    "prettier": "^3.10.2",
+    "mediabunny": "^1.66.8",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
     "tsx": "^4.23.16",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.75.0",
-    "vite": "^8.4.2",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2"
   }
 }
